@@ -13,14 +13,16 @@ export default async function AdminDashboardLayout({ children }) {
 
   if (isSupabaseConfigured()) {
     const supabase = await createServerSupabaseClient();
+    // proxy.js already validated auth with getUser(); read local session cookie here
+    // to avoid a duplicate network round-trip to Supabase Auth on every admin tab switch.
     const {
-      data: { user },
-    } = (await supabase?.auth.getUser()) ?? { data: { user: null } };
+      data: { session },
+    } = (await supabase?.auth.getSession()) ?? { data: { session: null } };
 
-    if (!user) {
+    if (!session?.user) {
       redirect("/admin/login");
     }
-    userEmail = user.email ?? null;
+    userEmail = session.user.email ?? null;
   } else {
     redirect("/admin/login");
   }

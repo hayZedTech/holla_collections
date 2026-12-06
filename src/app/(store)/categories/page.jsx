@@ -4,7 +4,7 @@ import { ArrowRight, FolderKanban } from "lucide-react";
 import { getCategories, getProducts } from "@/lib/data";
 import { CategoryIcon } from "@/components/CategoryIcon";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 60;
 
 export const metadata = {
   title: "Categories",

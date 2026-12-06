@@ -7,7 +7,7 @@ import { StoreFooter } from "@/components/store/StoreFooter";
 import { CartDrawer } from "@/components/store/CartDrawer";
 import { WishlistDrawer } from "@/components/store/WishlistDrawer";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 60;
 
 export default async function StoreLayout({ children }) {
   const settings = await getStoreSettings();

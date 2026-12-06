@@ -1,4 +1,8 @@
-import { createServerSupabaseClient } from "@/lib/supabase/server";
+import { unstable_cache } from "next/cache";
+import {
+  createPublicSupabaseClient,
+  createServerSupabaseClient,
+} from "@/lib/supabase/server";
 
 export const DEFAULT_STORE_SETTINGS = {
   id: 1,
@@ -29,95 +33,128 @@ export const DEFAULT_STORE_SETTINGS = {
   updated_at: new Date().toISOString(),
 };
 
+const fetchCachedStoreSettings = unstable_cache(
+  async () => {
+    const supabase = createPublicSupabaseClient();
+    if (!supabase) return DEFAULT_STORE_SETTINGS;
+
+    const { data, error } = await supabase
+      .from("store_settings")
+      .select("*")
+      .eq("id", 1)
+      .maybeSingle();
+
+    if (error || !data) return DEFAULT_STORE_SETTINGS;
+    return {
+      ...DEFAULT_STORE_SETTINGS,
+      ...data,
+    };
+  },
+  ["store-settings-v1"],
+  { revalidate: 60, tags: ["settings"] }
+);
+
 export async function getStoreSettings() {
-  const supabase = await createServerSupabaseClient();
-  if (!supabase) return DEFAULT_STORE_SETTINGS;
-
-  const { data, error } = await supabase
-    .from("store_settings")
-    .select("*")
-    .eq("id", 1)
-    .maybeSingle();
-
-  if (error || !data) return DEFAULT_STORE_SETTINGS;
-  return {
-    ...DEFAULT_STORE_SETTINGS,
-    ...data,
-  };
+  return fetchCachedStoreSettings();
 }
+
+const fetchCachedCategories = unstable_cache(
+  async () => {
+    const supabase = createPublicSupabaseClient();
+    if (!supabase) return [];
+
+    const { data, error } = await supabase
+      .from("categories")
+      .select("*")
+      .order("name", { ascending: true });
+
+    if (error || !data) return [];
+    return data;
+  },
+  ["store-categories-v1"],
+  { revalidate: 60, tags: ["categories"] }
+);
 
 export async function getCategories() {
-  const supabase = await createServerSupabaseClient();
-  if (!supabase) return [];
-
-  const { data, error } = await supabase
-    .from("categories")
-    .select("*")
-    .order("name", { ascending: true });
-
-  if (error || !data) return [];
-  return data;
+  return fetchCachedCategories();
 }
 
+const fetchCachedActiveProducts = unstable_cache(
+  async () => {
+    const supabase = createPublicSupabaseClient();
+    if (!supabase) return [];
+
+    const { data, error } = await supabase
+      .from("products")
+      .select("*, category:categories(id, name, slug)")
+      .eq("is_active", true)
+      .order("created_at", { ascending: false });
+
+    if (error || !data) return [];
+    return data;
+  },
+  ["store-active-products-v1"],
+  { revalidate: 60, tags: ["products"] }
+);
+
 export async function getProducts(options = {}) {
-  const supabase = await createServerSupabaseClient();
-  if (!supabase) return [];
+  // Admin view needs live uncached records including drafts
+  if (options.includeInactive) {
+    const supabase = await createServerSupabaseClient();
+    if (!supabase) return [];
 
-  let query = supabase
-    .from("products")
-    .select("*, category:categories(id, name, slug)");
+    const { data, error } = await supabase
+      .from("products")
+      .select("*, category:categories(id, name, slug)")
+      .order("created_at", { ascending: false });
 
-  if (!options.includeInactive) {
-    query = query.eq("is_active", true);
+    if (error || !data) return [];
+    return data;
   }
 
+  // Public storefront uses fast cached active catalog + instant in-memory filtering
+  let list = await fetchCachedActiveProducts();
+
   if (options.featuredOnly) {
-    query = query.eq("is_featured", true);
+    list = list.filter((p) => p.is_featured);
   }
 
   if (options.inStockOnly) {
-    query = query.gt("stock", 0);
-  }
-
-  if (options.search && options.search.trim()) {
-    const term = options.search.trim();
-    query = query.or(`name.ilike.%${term}%,description.ilike.%${term}%`);
+    list = list.filter((p) => p.stock > 0);
   }
 
   if (options.categorySlug) {
-    const { data: cat } = await supabase
-      .from("categories")
-      .select("id")
-      .eq("slug", options.categorySlug)
-      .maybeSingle();
-
-    if (!cat) return [];
-    query = query.eq("category_id", cat.id);
+    list = list.filter((p) => p.category?.slug === options.categorySlug);
   }
 
-  switch (options.sort) {
-    case "price_asc":
-      query = query.order("price", { ascending: true });
-      break;
-    case "price_desc":
-      query = query.order("price", { ascending: false });
-      break;
-    default:
-      query = query.order("created_at", { ascending: false });
-      break;
+  if (options.search && options.search.trim()) {
+    const term = options.search.trim().toLowerCase();
+    list = list.filter(
+      (p) =>
+        p.name.toLowerCase().includes(term) ||
+        (p.description && p.description.toLowerCase().includes(term))
+    );
+  }
+
+  if (options.sort === "price_asc") {
+    list = [...list].sort((a, b) => Number(a.price) - Number(b.price));
+  } else if (options.sort === "price_desc") {
+    list = [...list].sort((a, b) => Number(b.price) - Number(a.price));
   }
 
   if (options.limit) {
-    query = query.limit(options.limit);
+    list = list.slice(0, options.limit);
   }
 
-  const { data, error } = await query;
-  if (error || !data) return [];
-  return data;
+  return list;
 }
 
 export async function getProductBySlug(slug) {
-  const supabase = await createServerSupabaseClient();
+  const activeProducts = await fetchCachedActiveProducts();
+  const cachedMatch = activeProducts.find((p) => p.slug === slug);
+  if (cachedMatch) return cachedMatch;
+
+  const supabase = createPublicSupabaseClient();
   if (!supabase) return null;
 
   const { data, error } = await supabase

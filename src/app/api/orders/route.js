@@ -1,3 +1,4 @@
+import { revalidateTag } from "next/cache";
 import { NextResponse } from "next/server";
 import {
   createAdminSupabaseClient,
@@ -180,6 +181,7 @@ export async function POST(request) {
       }
     }
 
+    revalidateTag("products", { expire: 0 });
     return NextResponse.json(
       {
         order: {

@@ -18,7 +18,7 @@ import { normalizeWhatsAppNumber } from "@/lib/utils";
 import { ProductCard } from "@/components/store/ProductCard";
 import { CategoryIcon } from "@/components/CategoryIcon";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 60;
 
 export default async function HomePage() {
   const [settings, categories, featuredProducts, latestProducts] =

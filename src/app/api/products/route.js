@@ -1,3 +1,4 @@
+import { revalidateTag } from "next/cache";
 import { NextResponse } from "next/server";
 import {
   createServerSupabaseClient,
@@ -115,6 +116,7 @@ export async function POST(request) {
       return NextResponse.json({ error: error.message }, { status: 400 });
     }
 
+    revalidateTag("products", { expire: 0 });
     return NextResponse.json({ product: data }, { status: 201 });
   } catch (err) {
     const message =

@@ -1,3 +1,4 @@
+import { revalidateTag } from "next/cache";
 import { NextResponse } from "next/server";
 import {
   createServerSupabaseClient,
@@ -109,6 +110,7 @@ export async function PATCH(request) {
       return NextResponse.json({ error: error.message }, { status: 400 });
     }
 
+    revalidateTag("settings", { expire: 0 });
     return NextResponse.json({
       settings: { ...DEFAULT_STORE_SETTINGS, ...data },
     });

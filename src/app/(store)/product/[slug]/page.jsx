@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { getProductBySlug, getStoreSettings } from "@/lib/data";
 import { ProductDetailClient } from "@/components/store/ProductDetailClient";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 60;
 
 export async function generateMetadata({ params }) {
   const { slug } = await params;

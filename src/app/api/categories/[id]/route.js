@@ -1,3 +1,4 @@
+import { revalidateTag } from "next/cache";
 import { NextResponse } from "next/server";
 import {
   createServerSupabaseClient,
@@ -72,6 +73,8 @@ export async function PATCH(request, context) {
       return NextResponse.json({ error: error.message }, { status: 400 });
     }
 
+    revalidateTag("categories", { expire: 0 });
+    revalidateTag("products", { expire: 0 });
     return NextResponse.json({ category: data });
   } catch (err) {
     const message =
@@ -110,5 +113,7 @@ export async function DELETE(_request, context) {
     await deleteImageFromCloudinary(existing.image_public_id);
   }
 
+  revalidateTag("categories", { expire: 0 });
+  revalidateTag("products", { expire: 0 });
   return NextResponse.json({ deleted: true });
 }

@@ -15,7 +15,7 @@ import {
 import { getStoreSettings } from "@/lib/data";
 import { normalizeWhatsAppNumber } from "@/lib/utils";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 60;
 
 export const metadata = {
   title: "How to Order & Pay",
