@@ -32,7 +32,7 @@ export default async function StoreLayout({ children }) {
         rel="noopener noreferrer"
         aria-label="Chat on WhatsApp"
         title={`Chat with ${settings.store_name} on WhatsApp`}
-        className="fixed bottom-5 right-5 z-40 inline-flex items-center gap-2 px-4 py-3 rounded-full bg-emerald-500 hover:bg-emerald-400 text-white font-bold text-xs sm:text-sm shadow-xl shadow-emerald-950/25 hover:scale-105 transition-all"
+        className="fixed bottom-4 right-4 z-40 inline-flex items-center gap-2 p-3.5 sm:px-4 sm:py-3 rounded-full bg-emerald-500 hover:bg-emerald-400 text-white font-bold text-xs sm:text-sm shadow-xl shadow-emerald-950/25 hover:scale-105 transition-all"
       >
         <MessageCircle className="h-5 w-5" />
         <span className="hidden sm:inline">WhatsApp Us</span>

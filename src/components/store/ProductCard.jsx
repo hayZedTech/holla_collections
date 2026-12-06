@@ -203,12 +203,12 @@ export function ProductCard({ product }) {
         </div>
 
         {/* Product Info */}
-        <div className="p-3.5 sm:p-4 flex flex-col flex-1">
-          <div className="flex items-center justify-between gap-2 mb-1">
+        <div className="p-2.5 sm:p-4 flex flex-col flex-1">
+          <div className="flex items-center justify-between gap-1.5 mb-1">
             {product.category ? (
               <Link
                 href={`/shop?category=${product.category.slug}`}
-                className="text-[11px] font-semibold uppercase tracking-wider text-[#1D63DC] dark:text-sky-300 hover:underline truncate"
+                className="text-[10px] sm:text-[11px] font-semibold uppercase tracking-wider text-[#1D63DC] dark:text-sky-300 hover:underline truncate"
               >
                 {product.category.name}
               </Link>
@@ -216,7 +216,7 @@ export function ProductCard({ product }) {
               <span />
             )}
             {!outOfStock && !lowStock && (
-              <span className="text-[10px] font-semibold text-emerald-600 dark:text-emerald-400 shrink-0">
+              <span className="hidden sm:inline text-[10px] font-semibold text-emerald-600 dark:text-emerald-400 shrink-0">
                 In Stock
               </span>
             )}
@@ -224,7 +224,7 @@ export function ProductCard({ product }) {
 
           <Link
             href={`/product/${product.slug}`}
-            className="text-sm sm:text-base font-bold text-slate-900 dark:text-white group-hover:text-[#0B3B8C] dark:group-hover:text-sky-300 transition-colors line-clamp-2"
+            className="text-xs sm:text-base font-bold text-slate-900 dark:text-white group-hover:text-[#0B3B8C] dark:group-hover:text-sky-300 transition-colors line-clamp-2 leading-snug"
           >
             {product.name}
           </Link>
@@ -233,12 +233,12 @@ export function ProductCard({ product }) {
           {(colors.length > 0 || sizes.length > 0) && (
             <div className="mt-2 space-y-1.5">
               {colors.length > 0 && (
-                <div className="flex items-center gap-1.5 flex-wrap">
+                <div className="flex items-center gap-1 flex-wrap">
                   {colors.slice(0, 5).map((color) => (
                     <span
                       key={color}
                       title={color}
-                      className="h-3.5 w-3.5 rounded-full border border-black/15 dark:border-white/25 shadow-2xs"
+                      className="h-3 w-3 sm:h-3.5 sm:w-3.5 rounded-full border border-black/15 dark:border-white/25 shadow-2xs"
                       style={{ background: getColorSwatch(color) }}
                     />
                   ))}
@@ -252,7 +252,7 @@ export function ProductCard({ product }) {
 
               {sizes.length > 0 && (
                 <div className="flex items-center gap-1 flex-wrap">
-                  {sizes.slice(0, 4).map((size) => (
+                  {sizes.slice(0, 3).map((size) => (
                     <span
                       key={size}
                       className="px-1.5 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 text-[10px] font-semibold"
@@ -260,9 +260,9 @@ export function ProductCard({ product }) {
                       {size}
                     </span>
                   ))}
-                  {sizes.length > 4 && (
+                  {sizes.length > 3 && (
                     <span className="text-[10px] font-semibold text-slate-500 dark:text-slate-300">
-                      +{sizes.length - 4}
+                      +{sizes.length - 3}
                     </span>
                   )}
                 </div>
@@ -270,14 +270,14 @@ export function ProductCard({ product }) {
             </div>
           )}
 
-          {/* Price + Action Button */}
-          <div className="mt-auto pt-3 flex items-center justify-between gap-2">
-            <div>
-              <p className="text-base sm:text-lg font-bold text-[#0B3B8C] dark:text-sky-300">
+          {/* Price + Action Button — cleanly stacked/wrapped on narrow phones */}
+          <div className="mt-auto pt-2.5 sm:pt-3 flex flex-wrap items-center justify-between gap-2">
+            <div className="min-w-0">
+              <p className="text-sm sm:text-lg font-bold text-[#0B3B8C] dark:text-sky-300 truncate">
                 {formatNaira(Number(product.price))}
               </p>
               {hasDiscount && (
-                <p className="text-xs text-slate-400 line-through">
+                <p className="text-[11px] sm:text-xs text-slate-400 line-through">
                   {formatNaira(Number(product.compare_at_price))}
                 </p>
               )}
@@ -287,13 +287,13 @@ export function ProductCard({ product }) {
               type="button"
               disabled={outOfStock}
               onClick={handleQuickAction}
-              className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-bold transition-all cursor-pointer ${
+              className={`inline-flex items-center gap-1 px-2.5 py-1.5 sm:px-3.5 sm:py-2 rounded-full text-[11px] sm:text-xs font-bold transition-all cursor-pointer shrink-0 ${
                 outOfStock
                   ? "bg-slate-100 dark:bg-slate-800 text-slate-400 cursor-not-allowed"
                   : "bg-[#EFF6FF] dark:bg-[#1D63DC]/20 text-[#0B3B8C] dark:text-sky-200 hover:bg-[#0B3B8C] dark:hover:bg-[#1D63DC] hover:text-white"
               }`}
             >
-              <ShoppingBag className="h-3.5 w-3.5" />
+              <ShoppingBag className="h-3 w-3 sm:h-3.5 sm:w-3.5" />
               <span>{hasVariants ? "Select" : "Add"}</span>
             </button>
           </div>

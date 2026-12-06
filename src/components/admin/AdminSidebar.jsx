@@ -139,16 +139,16 @@ export function AdminSidebar({ userEmail }) {
         {sidebarContent}
       </aside>
 
-      <div className="lg:hidden sticky top-0 z-30 bg-[#061E4A] dark:bg-[#050C1D] text-white px-4 py-3 flex items-center justify-between shadow-sm border-b border-white/10">
-        <Link href="/admin">
+      <div className="lg:hidden sticky top-0 z-30 bg-[#061E4A] dark:bg-[#050C1D] text-white px-3 py-2.5 flex items-center justify-between gap-2 shadow-sm border-b border-white/10">
+        <Link href="/admin" className="shrink-0">
           <BrandLogo variant="light" compact />
         </Link>
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1.5 shrink-0">
           <ThemeToggle className="bg-white/10! border-white/20! text-white!" />
           <button
             type="button"
             onClick={() => setMobileOpen((prev) => !prev)}
-            className="p-2 rounded-xl bg-white/10 hover:bg-white/20 cursor-pointer"
+            className="h-9 w-9 rounded-xl bg-white/10 hover:bg-white/20 flex items-center justify-center cursor-pointer"
             aria-label="Toggle admin navigation"
           >
             {mobileOpen ? (

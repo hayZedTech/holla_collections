@@ -4,10 +4,10 @@ export function BrandLogo({ variant = "auto", compact = false }) {
   const isAlwaysLight = variant === "light";
 
   return (
-    <div className="inline-flex items-center gap-2.5 select-none">
+    <div className="inline-flex items-center gap-2 sm:gap-2.5 select-none shrink-0">
       <div
-        className={`relative flex items-center justify-center rounded-xl transition-transform ${
-          compact ? "h-9 w-9" : "h-10 w-10"
+        className={`relative flex items-center justify-center rounded-xl transition-transform shrink-0 ${
+          compact ? "h-8 w-8 sm:h-9 sm:w-9" : "h-8 w-8 sm:h-10 sm:w-10"
         } ${
           isAlwaysLight
             ? "bg-white text-[#0B3B8C] shadow-sm"
@@ -18,7 +18,7 @@ export function BrandLogo({ variant = "auto", compact = false }) {
           viewBox="0 0 36 36"
           fill="none"
           xmlns="http://www.w3.org/2000/svg"
-          className={compact ? "h-6 w-6" : "h-7 w-7"}
+          className={compact ? "h-5 w-5 sm:h-6 sm:w-6" : "h-5 w-5 sm:h-7 sm:w-7"}
           aria-hidden="true"
         >
           <path
@@ -46,7 +46,7 @@ export function BrandLogo({ variant = "auto", compact = false }) {
       <div className="flex flex-col leading-none">
         <span
           className={`font-bold tracking-tight ${
-            compact ? "text-lg" : "text-xl"
+            compact ? "text-base sm:text-lg" : "text-base sm:text-xl"
           } ${
             isAlwaysLight
               ? "text-white"
@@ -56,7 +56,7 @@ export function BrandLogo({ variant = "auto", compact = false }) {
           HOLLA
         </span>
         <span
-          className={`text-[10px] font-semibold tracking-[0.26em] uppercase mt-0.5 ${
+          className={`text-[9px] sm:text-[10px] font-semibold tracking-[0.22em] sm:tracking-[0.26em] uppercase mt-0.5 ${
             isAlwaysLight
               ? "text-white/95"
               : "text-[#1D63DC] dark:text-sky-300"

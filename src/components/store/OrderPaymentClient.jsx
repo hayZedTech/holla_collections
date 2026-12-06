@@ -85,10 +85,10 @@ export function OrderPaymentClient({ order, settings }) {
         </div>
 
         {/* Bank Transfer Details Card — crisp bright white subtexts */}
-        <div className="bg-gradient-to-br from-[#061E4A] via-[#0B3B8C] to-[#1D63DC] text-white rounded-3xl p-6 sm:p-8 shadow-lg space-y-6">
-          <div className="flex items-center justify-between gap-4">
+        <div className="bg-gradient-to-br from-[#061E4A] via-[#0B3B8C] to-[#1D63DC] text-white rounded-3xl p-5 sm:p-8 shadow-lg space-y-6">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div className="flex items-center gap-3">
-              <div className="h-11 w-11 rounded-2xl bg-white/15 flex items-center justify-center">
+              <div className="h-11 w-11 rounded-2xl bg-white/15 flex items-center justify-center shrink-0">
                 <Building2 className="h-6 w-6 text-sky-200" />
               </div>
               <div>
@@ -100,7 +100,7 @@ export function OrderPaymentClient({ order, settings }) {
                 </h2>
               </div>
             </div>
-            <div className="text-right">
+            <div className="sm:text-right bg-white/10 sm:bg-transparent rounded-2xl px-4 py-2.5 sm:p-0">
               <p className="text-xs font-semibold text-white/90">Exact Amount</p>
               <p className="text-xl sm:text-2xl font-bold text-white">
                 {formatNaira(Number(order.total))}

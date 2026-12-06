@@ -53,28 +53,28 @@ export default async function HomePage() {
           aria-hidden="true"
         />
 
-        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-22 lg:py-26">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
-            <div className="lg:col-span-7 space-y-6">
+        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-22 lg:py-26">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+            <div className="lg:col-span-7 space-y-5 sm:space-y-6">
               {settings.hero_badge && (
-                <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/15 border border-white/25 backdrop-blur-xs text-xs sm:text-sm font-semibold text-white">
+                <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/15 border border-white/25 backdrop-blur-xs text-[11px] sm:text-sm font-semibold text-white max-w-full">
                   <Globe className="h-4 w-4 text-sky-200 shrink-0" />
-                  <span>{settings.hero_badge}</span>
+                  <span className="truncate">{settings.hero_badge}</span>
                 </div>
               )}
 
-              <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight leading-[1.08] text-white">
+              <h1 className="text-3xl sm:text-5xl lg:text-6xl font-bold tracking-tight leading-[1.1] text-white">
                 {settings.hero_title}
               </h1>
 
-              <p className="text-base sm:text-lg text-white/95 max-w-2xl leading-relaxed">
+              <p className="text-sm sm:text-lg text-white/95 max-w-2xl leading-relaxed">
                 {settings.hero_subtitle}
               </p>
 
-              <div className="flex flex-wrap items-center gap-3.5 pt-2">
+              <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-3 pt-1">
                 <Link
                   href="/shop"
-                  className="inline-flex items-center gap-2 px-7 py-3.5 rounded-full bg-white text-[#0B3B8C] hover:bg-sky-50 font-bold text-sm sm:text-base shadow-lg shadow-blue-950/20 transition-all"
+                  className="inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-full bg-white text-[#0B3B8C] hover:bg-sky-50 font-bold text-sm sm:text-base shadow-lg shadow-blue-950/20 transition-all"
                 >
                   <ShoppingBag className="h-4 w-4" />
                   <span>{settings.hero_cta_text || "Shop Now"}</span>
@@ -85,7 +85,7 @@ export default async function HomePage() {
                   href={whatsappUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 px-6 py-3.5 rounded-full bg-emerald-500 hover:bg-emerald-400 text-white font-bold text-sm sm:text-base shadow-lg shadow-emerald-950/20 transition-all"
+                  className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-full bg-emerald-500 hover:bg-emerald-400 text-white font-bold text-sm sm:text-base shadow-lg shadow-emerald-950/20 transition-all"
                 >
                   <MessageCircle className="h-4 w-4" />
                   <span>Chat on WhatsApp</span>
