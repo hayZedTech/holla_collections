@@ -4,6 +4,58 @@ import {
   createServerSupabaseClient,
 } from "@/lib/supabase/server";
 
+export const DEFAULT_HERO_MEDIA = {
+  background: {
+    url: "/images/hero-bg.jpg",
+    public_id: "",
+  },
+  highlights: [
+    {
+      title: "Fashion, Bags & Sneakers",
+      tag: "Trending Styles",
+      href: "/shop?category=womens-fashion",
+      url: "/images/highlight-fashion.jpg",
+      public_id: "",
+    },
+    {
+      title: "Beauty & Jewellery",
+      tag: "Luxury Picks",
+      href: "/shop?category=beauty-and-personal-care",
+      url: "/images/highlight-beauty.jpg",
+      public_id: "",
+    },
+    {
+      title: "Gadgets & Appliances",
+      tag: "Smart Living",
+      href: "/shop?category=gadgets-and-electronics",
+      url: "/images/highlight-gadgets.jpg",
+      public_id: "",
+    },
+  ],
+};
+
+export function normalizeHeroMedia(raw) {
+  const bgUrl = raw?.background?.url?.trim() || DEFAULT_HERO_MEDIA.background.url;
+  const bgPublicId = raw?.background?.public_id || "";
+  const rawHighlights = Array.isArray(raw?.highlights) ? raw.highlights : [];
+
+  const highlights = DEFAULT_HERO_MEDIA.highlights.map((fallback, idx) => {
+    const item = rawHighlights[idx] || {};
+    return {
+      title: item.title?.trim() || fallback.title,
+      tag: item.tag?.trim() || fallback.tag,
+      href: item.href?.trim() || fallback.href,
+      url: item.url?.trim() || fallback.url,
+      public_id: item.public_id || "",
+    };
+  });
+
+  return {
+    background: { url: bgUrl, public_id: bgPublicId },
+    highlights,
+  };
+}
+
 export const DEFAULT_STORE_SETTINGS = {
   id: 1,
   store_name: "Holla Collections",
@@ -30,6 +82,7 @@ export const DEFAULT_STORE_SETTINGS = {
   tiktok_handle: "holla_collections",
   facebook_url: "",
   twitter_handle: "",
+  hero_media: DEFAULT_HERO_MEDIA,
   updated_at: new Date().toISOString(),
 };
 
@@ -48,6 +101,7 @@ const fetchCachedStoreSettings = unstable_cache(
     return {
       ...DEFAULT_STORE_SETTINGS,
       ...data,
+      hero_media: normalizeHeroMedia(data.hero_media),
     };
   },
   ["store-settings-v1"],

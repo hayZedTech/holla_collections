@@ -5,8 +5,10 @@ import Link from "next/link";
 import Image from "next/image";
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowRight, Minus, Plus, ShoppingBag, Trash2, X } from "lucide-react";
+import { toast } from "sonner";
 import { useCart } from "@/context/CartContext";
 import { formatNaira } from "@/lib/utils";
+import { confirmAction } from "@/lib/swal";
 
 export function CartDrawer() {
   const {
@@ -17,7 +19,22 @@ export function CartDrawer() {
     closeCart,
     updateQuantity,
     removeItem,
+    clearCart,
   } = useCart();
+
+  async function handleClearAll() {
+    const confirmed = await confirmAction({
+      title: "Clear your cart?",
+      text: `This will remove all ${totalItems} ${totalItems === 1 ? "item" : "items"} from your shopping cart.`,
+      confirmText: "Yes, clear all",
+      icon: "warning",
+      isDanger: true,
+    });
+    if (!confirmed) return;
+
+    clearCart();
+    toast.success("Cart cleared");
+  }
 
   return (
     <AnimatePresence>
@@ -38,12 +55,12 @@ export function CartDrawer() {
             transition={{ type: "spring", stiffness: 320, damping: 32 }}
             className="fixed right-0 top-0 bottom-0 z-50 w-full max-w-md bg-white dark:bg-[#0B1528] border-l border-slate-200 dark:border-slate-800 shadow-2xl flex flex-col"
           >
-            <div className="px-6 py-5 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
-              <div className="flex items-center gap-2.5">
-                <div className="h-9 w-9 rounded-xl bg-[#EFF6FF] dark:bg-[#1D63DC]/20 text-[#0B3B8C] dark:text-sky-300 flex items-center justify-center">
+            <div className="px-5 sm:px-6 py-4 sm:py-5 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2.5 min-w-0">
+                <div className="h-9 w-9 rounded-xl bg-[#EFF6FF] dark:bg-[#1D63DC]/20 text-[#0B3B8C] dark:text-sky-300 flex items-center justify-center shrink-0">
                   <ShoppingBag className="h-5 w-5" />
                 </div>
-                <div>
+                <div className="min-w-0">
                   <h2 className="text-lg font-bold text-slate-900 dark:text-white">
                     Your Cart
                   </h2>
@@ -53,17 +70,30 @@ export function CartDrawer() {
                 </div>
               </div>
 
-              <button
-                type="button"
-                onClick={closeCart}
-                className="p-2 rounded-full text-slate-500 dark:text-slate-200 hover:text-slate-800 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
-                aria-label="Close cart"
-              >
-                <X className="h-5 w-5" />
-              </button>
+              <div className="flex items-center gap-1.5 shrink-0">
+                {items.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={handleClearAll}
+                    className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-rose-50 dark:bg-rose-500/15 hover:bg-rose-100 dark:hover:bg-rose-500/25 text-rose-600 dark:text-rose-300 text-xs font-bold transition-colors cursor-pointer"
+                  >
+                    <Trash2 className="h-3.5 w-3.5" />
+                    <span>Clear All</span>
+                  </button>
+                )}
+
+                <button
+                  type="button"
+                  onClick={closeCart}
+                  className="p-2 rounded-full text-slate-500 dark:text-slate-200 hover:text-slate-800 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+                  aria-label="Close cart"
+                >
+                  <X className="h-5 w-5" />
+                </button>
+              </div>
             </div>
 
-            <div className="flex-1 overflow-y-auto px-6 py-4">
+            <div className="flex-1 overflow-y-auto px-5 sm:px-6 py-4">
               {items.length === 0 ? (
                 <div className="h-full flex flex-col items-center justify-center text-center py-12">
                   <div className="h-16 w-16 rounded-2xl bg-[#EFF6FF] dark:bg-[#1D63DC]/20 text-[#0B3B8C] dark:text-sky-300 flex items-center justify-center mb-4">
@@ -89,14 +119,14 @@ export function CartDrawer() {
                 <ul className="divide-y divide-slate-100 dark:divide-slate-800">
                   {items.map((item) => (
                     <li key={item.key} className="py-4 flex gap-4">
-                      <div className="relative h-20 w-20 rounded-xl bg-slate-100 dark:bg-slate-800 overflow-hidden shrink-0 border border-slate-200/70 dark:border-slate-700">
+                      <div className="relative h-20 w-20 rounded-xl bg-slate-50 dark:bg-[#0F1C34] overflow-hidden shrink-0 border border-slate-200/70 dark:border-slate-700">
                         {item.image ? (
                           <Image
                             src={item.image}
                             alt={item.name}
                             fill
                             sizes="80px"
-                            className="object-cover"
+                            className="object-contain p-1"
                           />
                         ) : (
                           <div className="h-full w-full flex items-center justify-center text-slate-400">
@@ -178,7 +208,7 @@ export function CartDrawer() {
             </div>
 
             {items.length > 0 && (
-              <div className="p-6 border-t border-slate-100 dark:border-slate-800 bg-slate-50/70 dark:bg-[#081226] space-y-4">
+              <div className="p-5 sm:p-6 border-t border-slate-100 dark:border-slate-800 bg-slate-50/70 dark:bg-[#081226] space-y-4">
                 <div className="flex items-center justify-between">
                   <span className="text-sm font-semibold text-slate-700 dark:text-slate-200">
                     Subtotal

@@ -251,14 +251,14 @@ export default function CheckoutPage() {
             <ul className="divide-y divide-slate-100 dark:divide-slate-800 max-h-96 overflow-y-auto pr-1">
               {items.map((item) => (
                 <li key={item.key} className="py-3.5 flex gap-3.5">
-                  <div className="relative h-16 w-16 rounded-xl bg-slate-100 dark:bg-slate-800 overflow-hidden shrink-0 border border-slate-200/70 dark:border-slate-700">
+                  <div className="relative h-16 w-16 rounded-xl bg-slate-50 dark:bg-[#0A1324] overflow-hidden shrink-0 border border-slate-200/70 dark:border-slate-700">
                     {item.image ? (
                       <Image
                         src={item.image}
                         alt={item.name}
                         fill
                         sizes="64px"
-                        className="object-cover"
+                        className="object-contain p-1"
                       />
                     ) : (
                       <div className="h-full w-full flex items-center justify-center text-slate-300">

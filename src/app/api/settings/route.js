@@ -4,7 +4,10 @@ import {
   createServerSupabaseClient,
   requireAdminUser,
 } from "@/lib/supabase/server";
-import { DEFAULT_STORE_SETTINGS } from "@/lib/data";
+import {
+  DEFAULT_STORE_SETTINGS,
+  normalizeHeroMedia,
+} from "@/lib/data";
 
 export async function GET() {
   const supabase = await createServerSupabaseClient();
@@ -23,7 +26,11 @@ export async function GET() {
   }
 
   return NextResponse.json({
-    settings: { ...DEFAULT_STORE_SETTINGS, ...data },
+    settings: {
+      ...DEFAULT_STORE_SETTINGS,
+      ...data,
+      hero_media: normalizeHeroMedia(data.hero_media),
+    },
   });
 }
 
@@ -86,6 +93,7 @@ export async function PATCH(request) {
       tiktok_handle: String(body.tiktok_handle ?? "").trim(),
       facebook_url: String(body.facebook_url ?? "").trim(),
       twitter_handle: String(body.twitter_handle ?? "").trim(),
+      hero_media: normalizeHeroMedia(body.hero_media),
     };
 
     const { data, error } = await supabase
@@ -102,7 +110,7 @@ export async function PATCH(request) {
         return NextResponse.json(
           {
             error:
-              "Please run supabase/upgrade_cms_and_categories.sql in your Supabase SQL Editor to enable the new editable storefront fields.",
+              "Please run supabase/upgrade_hero_media.sql in your Supabase SQL Editor to enable editable Hero Images.",
           },
           { status: 400 }
         );
@@ -112,7 +120,11 @@ export async function PATCH(request) {
 
     revalidateTag("settings", { expire: 0 });
     return NextResponse.json({
-      settings: { ...DEFAULT_STORE_SETTINGS, ...data },
+      settings: {
+        ...DEFAULT_STORE_SETTINGS,
+        ...data,
+        hero_media: normalizeHeroMedia(data.hero_media),
+      },
     });
   } catch (err) {
     const message =

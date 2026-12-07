@@ -4,9 +4,11 @@ import React, { useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import {
+  Check,
   Eye,
   Flame,
   Heart,
+  Maximize2,
   Share2,
   ShoppingBag,
   Sparkles,
@@ -16,20 +18,29 @@ import { useCart } from "@/context/CartContext";
 import { useWishlist } from "@/context/WishlistContext";
 import { formatNaira, getColorSwatch } from "@/lib/utils";
 import { QuickViewModal } from "@/components/store/QuickViewModal";
+import { ImageLightbox } from "@/components/store/ImageLightbox";
 
 export function ProductCard({ product }) {
-  const { addItem } = useCart();
+  const { items: cartItems, addItem } = useCart();
   const { isWishlisted, toggleWishlist } = useWishlist();
   const [quickViewOpen, setQuickViewOpen] = useState(false);
+  const [lightboxOpen, setLightboxOpen] = useState(false);
 
-  const primaryImage = product.images?.[0]?.url ?? null;
-  const secondaryImage = product.images?.[1]?.url ?? null;
+  const images = product.images || [];
+  const primaryImage = images[0]?.url ?? null;
+  const secondaryImage = images[1]?.url ?? null;
   const sizes = product.sizes || [];
   const colors = product.colors || [];
   const hasVariants = sizes.length > 0 || colors.length > 0;
   const outOfStock = product.stock <= 0;
   const lowStock = !outOfStock && product.stock <= 3;
   const liked = isWishlisted(product.id);
+
+  // Count how many units of this product are already in the cart
+  const inCartQty = cartItems
+    .filter((i) => i.productId === product.id)
+    .reduce((sum, i) => sum + i.quantity, 0);
+  const isInCart = inCartQty > 0;
 
   const hasDiscount =
     product.compare_at_price && product.compare_at_price > product.price;
@@ -97,8 +108,8 @@ export function ProductCard({ product }) {
   return (
     <>
       <div className="group bg-white dark:bg-[#0F1C34] rounded-2xl border border-slate-200/80 dark:border-slate-800 overflow-hidden hover:shadow-xl hover:shadow-blue-950/10 dark:hover:shadow-black/40 hover:border-blue-300 dark:hover:border-sky-500/40 transition-all duration-300 flex flex-col">
-        {/* Image Container */}
-        <div className="relative aspect-[4/5] bg-slate-100 dark:bg-slate-800/80 overflow-hidden">
+        {/* Complete Uncropped Image Container (object-contain so heads/edges are NEVER cut off) */}
+        <div className="relative aspect-[4/5] bg-slate-50 dark:bg-[#0A1324] overflow-hidden border-b border-slate-100 dark:border-slate-800/80">
           <Link href={`/product/${product.slug}`} className="block h-full w-full">
             {primaryImage ? (
               <>
@@ -107,10 +118,10 @@ export function ProductCard({ product }) {
                   alt={product.name}
                   fill
                   sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
-                  className={`object-cover transition-all duration-500 ${
+                  className={`object-contain p-2 transition-all duration-500 ${
                     secondaryImage
-                      ? "group-hover:opacity-0 group-hover:scale-105"
-                      : "group-hover:scale-105"
+                      ? "group-hover:opacity-0 group-hover:scale-[1.03]"
+                      : "group-hover:scale-[1.03]"
                   }`}
                 />
                 {secondaryImage && (
@@ -119,7 +130,7 @@ export function ProductCard({ product }) {
                     alt={product.name}
                     fill
                     sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
-                    className="object-cover opacity-0 group-hover:opacity-100 group-hover:scale-105 transition-all duration-500"
+                    className="object-contain p-2 opacity-0 group-hover:opacity-100 group-hover:scale-[1.03] transition-all duration-500"
                   />
                 )}
               </>
@@ -134,46 +145,62 @@ export function ProductCard({ product }) {
           </Link>
 
           {/* Top-Left Badges */}
-          <div className="absolute top-2.5 left-2.5 flex flex-col gap-1.5 pointer-events-none">
+          <div className="absolute top-2 left-2 flex flex-col gap-1 pointer-events-none">
             {hasDiscount && (
-              <span className="px-2.5 py-0.5 rounded-full bg-rose-600 text-white text-[11px] font-bold shadow-xs">
+              <span className="px-2 py-0.5 rounded-full bg-rose-600 text-white text-[10px] sm:text-[11px] font-bold shadow-xs">
                 -{discountPercent}% OFF
               </span>
             )}
             {product.is_featured && !outOfStock && (
-              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#0B3B8C]/90 text-white text-[11px] font-semibold backdrop-blur-xs">
-                <Sparkles className="h-3 w-3 text-amber-300" />
+              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#0B3B8C]/90 text-white text-[10px] sm:text-[11px] font-semibold backdrop-blur-xs">
+                <Sparkles className="h-2.5 w-2.5 sm:h-3 sm:w-3 text-amber-300" />
                 Featured
               </span>
             )}
             {lowStock && (
-              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-amber-500/95 text-white text-[10px] font-bold shadow-xs">
-                <Flame className="h-3 w-3" />
+              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-500/95 text-white text-[10px] font-bold shadow-xs">
+                <Flame className="h-2.5 w-2.5" />
                 Only {product.stock} left
               </span>
             )}
             {outOfStock && (
-              <span className="px-2.5 py-0.5 rounded-full bg-slate-900/90 text-white text-[11px] font-semibold">
+              <span className="px-2 py-0.5 rounded-full bg-slate-900/90 text-white text-[10px] sm:text-[11px] font-semibold">
                 Out of Stock
               </span>
             )}
           </div>
 
-          {/* Top-Right Action Stack: Wishlist, Quick View, Share */}
-          <div className="absolute top-2.5 right-2.5 flex flex-col gap-1.5">
+          {/* Top-Right Action Stack: Wishlist, Full Image Preview, Quick View, Share */}
+          <div className="absolute top-2 right-2 flex flex-col gap-1.5">
             <button
               type="button"
               onClick={handleToggleWishlist}
               aria-label={liked ? "Remove from wishlist" : "Save to wishlist"}
               title={liked ? "Saved to Wishlist" : "Save to Wishlist"}
-              className={`h-8 w-8 sm:h-9 sm:w-9 rounded-full flex items-center justify-center backdrop-blur-md shadow-sm transition-all cursor-pointer ${
+              className={`h-8 w-8 rounded-full flex items-center justify-center backdrop-blur-md shadow-sm transition-all cursor-pointer ${
                 liked
                   ? "bg-rose-600 text-white scale-105"
-                  : "bg-white/90 dark:bg-[#060D1B]/80 text-slate-700 dark:text-white hover:bg-rose-50 dark:hover:bg-rose-500/20 hover:text-rose-600"
+                  : "bg-white/92 dark:bg-[#060D1B]/85 text-slate-700 dark:text-white hover:bg-rose-50 dark:hover:bg-rose-500/20 hover:text-rose-600"
               }`}
             >
               <Heart className={`h-4 w-4 ${liked ? "fill-current" : ""}`} />
             </button>
+
+            {primaryImage && (
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  setLightboxOpen(true);
+                }}
+                aria-label="Preview full image"
+                title="Preview Full Image"
+                className="h-8 w-8 rounded-full bg-white/92 dark:bg-[#060D1B]/85 text-slate-700 dark:text-white hover:bg-[#0B3B8C] hover:text-white flex items-center justify-center backdrop-blur-md shadow-sm transition-all cursor-pointer"
+              >
+                <Maximize2 className="h-3.5 w-3.5" />
+              </button>
+            )}
 
             <button
               type="button"
@@ -184,7 +211,7 @@ export function ProductCard({ product }) {
               }}
               aria-label="Quick view product"
               title="Quick View"
-              className="h-8 w-8 sm:h-9 sm:w-9 rounded-full bg-white/90 dark:bg-[#060D1B]/80 text-slate-700 dark:text-white hover:bg-[#0B3B8C] hover:text-white flex items-center justify-center backdrop-blur-md shadow-sm sm:opacity-0 sm:group-hover:opacity-100 transition-all cursor-pointer"
+              className="h-8 w-8 rounded-full bg-white/92 dark:bg-[#060D1B]/85 text-slate-700 dark:text-white hover:bg-[#0B3B8C] hover:text-white flex items-center justify-center backdrop-blur-md shadow-sm sm:opacity-0 sm:group-hover:opacity-100 transition-all cursor-pointer"
             >
               <Eye className="h-4 w-4" />
             </button>
@@ -194,7 +221,7 @@ export function ProductCard({ product }) {
               onClick={handleShare}
               aria-label="Share product"
               title="Share Product"
-              className="h-8 w-8 sm:h-9 sm:w-9 rounded-full bg-white/90 dark:bg-[#060D1B]/80 text-slate-700 dark:text-white hover:bg-[#0B3B8C] hover:text-white flex items-center justify-center backdrop-blur-md shadow-sm sm:opacity-0 sm:group-hover:opacity-100 transition-all cursor-pointer"
+              className="h-8 w-8 rounded-full bg-white/92 dark:bg-[#060D1B]/85 text-slate-700 dark:text-white hover:bg-[#0B3B8C] hover:text-white flex items-center justify-center backdrop-blur-md shadow-sm sm:opacity-0 sm:group-hover:opacity-100 transition-all cursor-pointer"
             >
               <Share2 className="h-3.5 w-3.5" />
             </button>
@@ -228,7 +255,6 @@ export function ProductCard({ product }) {
             {product.name}
           </Link>
 
-          {/* Visual Color Swatches + Size Chips Preview */}
           {(colors.length > 0 || sizes.length > 0) && (
             <div className="mt-2 space-y-1.5">
               {colors.length > 0 && (
@@ -269,7 +295,7 @@ export function ProductCard({ product }) {
             </div>
           )}
 
-          {/* Price + Action Button — cleanly stacked/wrapped on narrow phones */}
+          {/* Price + Distinct Already-in-Cart Action Button */}
           <div className="mt-auto pt-2.5 sm:pt-3 flex flex-wrap items-center justify-between gap-2">
             <div className="min-w-0">
               <p className="text-sm sm:text-lg font-bold text-[#0B3B8C] dark:text-sky-300 truncate">
@@ -289,11 +315,22 @@ export function ProductCard({ product }) {
               className={`inline-flex items-center gap-1 px-2.5 py-1.5 sm:px-3.5 sm:py-2 rounded-full text-[11px] sm:text-xs font-bold transition-all cursor-pointer shrink-0 ${
                 outOfStock
                   ? "bg-slate-100 dark:bg-slate-800 text-slate-400 cursor-not-allowed"
-                  : "bg-[#EFF6FF] dark:bg-[#1D63DC]/20 text-[#0B3B8C] dark:text-sky-200 hover:bg-[#0B3B8C] dark:hover:bg-[#1D63DC] hover:text-white"
+                  : isInCart
+                    ? "bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs"
+                    : "bg-[#EFF6FF] dark:bg-[#1D63DC]/20 text-[#0B3B8C] dark:text-sky-200 hover:bg-[#0B3B8C] dark:hover:bg-[#1D63DC] hover:text-white"
               }`}
             >
-              <ShoppingBag className="h-3 w-3 sm:h-3.5 sm:w-3.5" />
-              <span>{hasVariants ? "Select" : "Add"}</span>
+              {isInCart ? (
+                <>
+                  <Check className="h-3 w-3 sm:h-3.5 sm:w-3.5 stroke-[2.5]" />
+                  <span>In Cart ({inCartQty})</span>
+                </>
+              ) : (
+                <>
+                  <ShoppingBag className="h-3 w-3 sm:h-3.5 sm:w-3.5" />
+                  <span>{hasVariants ? "Select" : "Add"}</span>
+                </>
+              )}
             </button>
           </div>
         </div>
@@ -303,6 +340,15 @@ export function ProductCard({ product }) {
         <QuickViewModal
           product={product}
           onClose={() => setQuickViewOpen(false)}
+        />
+      )}
+
+      {lightboxOpen && (
+        <ImageLightbox
+          images={images}
+          initialIndex={0}
+          title={product.name}
+          onClose={() => setLightboxOpen(false)}
         />
       )}
     </>

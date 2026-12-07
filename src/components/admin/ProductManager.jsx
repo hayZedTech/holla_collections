@@ -356,7 +356,7 @@ export function ProductManager({ initialProducts, categories }) {
                                 alt={product.name}
                                 fill
                                 sizes="48px"
-                                className="object-cover"
+                                className="object-contain p-0.5"
                               />
                             ) : (
                               <div className="h-full w-full flex items-center justify-center text-slate-400">
@@ -503,7 +503,7 @@ export function ProductManager({ initialProducts, categories }) {
                         alt={product.name}
                         fill
                         sizes="44px"
-                        className="object-cover"
+                        className="object-contain p-0.5"
                       />
                     ) : (
                       <div className="h-full w-full flex items-center justify-center text-slate-400">
@@ -675,7 +675,7 @@ export function ProductManager({ initialProducts, categories }) {
                         alt="Product preview"
                         fill
                         sizes="140px"
-                        className="object-cover"
+                        className="object-contain p-1"
                       />
                       {idx === 0 && (
                         <span className="absolute bottom-1.5 left-1.5 px-2 py-0.5 rounded-full bg-[#0B3B8C] text-white text-[10px] font-bold">

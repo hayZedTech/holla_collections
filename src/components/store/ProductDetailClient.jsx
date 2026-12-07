@@ -7,6 +7,7 @@ import {
   Check,
   ChevronRight,
   Heart,
+  Maximize2,
   MessageCircle,
   Minus,
   Plus,
@@ -23,9 +24,10 @@ import {
   formatNaira,
   getColorSwatch,
 } from "@/lib/utils";
+import { ImageLightbox } from "@/components/store/ImageLightbox";
 
 export function ProductDetailClient({ product, settings }) {
-  const { addItem } = useCart();
+  const { items: cartItems, addItem } = useCart();
   const { isWishlisted, toggleWishlist } = useWishlist();
   const images = product.images || [];
   const sizes = product.sizes || [];
@@ -39,12 +41,18 @@ export function ProductDetailClient({ product, settings }) {
     colors.length > 0 ? colors[0] : null
   );
   const [quantity, setQuantity] = useState(1);
+  const [lightboxOpen, setLightboxOpen] = useState(false);
 
   const outOfStock = product.stock <= 0;
   const liked = isWishlisted(product.id);
   const activeImage = images[activeImageIdx]?.url ?? null;
   const hasDiscount =
     product.compare_at_price && product.compare_at_price > product.price;
+
+  const variantKey = `${product.id}::${selectedSize ?? ""}::${selectedColor ?? ""}`;
+  const inCartQty =
+    cartItems.find((i) => i.key === variantKey)?.quantity || 0;
+  const isInCart = inCartQty > 0;
 
   function handleAddToCart() {
     if (outOfStock) return;
@@ -128,16 +136,27 @@ export function ProductDetailClient({ product, settings }) {
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12">
         <div className="lg:col-span-6 space-y-4">
-          <div className="relative aspect-square rounded-3xl overflow-hidden bg-slate-100 dark:bg-[#0F1C34] border border-slate-200/80 dark:border-slate-800">
+          <div
+            onClick={() => activeImage && setLightboxOpen(true)}
+            className={`relative aspect-square rounded-3xl overflow-hidden bg-slate-50 dark:bg-[#0F1C34] border border-slate-200/80 dark:border-slate-800 ${
+              activeImage ? "cursor-zoom-in group" : ""
+            }`}
+          >
             {activeImage ? (
-              <Image
-                src={activeImage}
-                alt={product.name}
-                fill
-                priority
-                sizes="(max-width: 1024px) 100vw, 50vw"
-                className="object-cover"
-              />
+              <>
+                <Image
+                  src={activeImage}
+                  alt={product.name}
+                  fill
+                  priority
+                  sizes="(max-width: 1024px) 100vw, 50vw"
+                  className="object-contain p-3"
+                />
+                <span className="absolute bottom-3.5 right-3.5 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-slate-900/75 hover:bg-slate-900 text-white text-xs font-semibold backdrop-blur-xs shadow-sm">
+                  <Maximize2 className="h-3.5 w-3.5" />
+                  <span>Tap to Preview</span>
+                </span>
+              </>
             ) : (
               <div className="h-full w-full flex flex-col items-center justify-center text-slate-400 dark:text-slate-500">
                 <ShoppingBag className="h-16 w-16 mb-2" />
@@ -153,7 +172,7 @@ export function ProductDetailClient({ product, settings }) {
                   key={img.public_id || img.url}
                   type="button"
                   onClick={() => setActiveImageIdx(idx)}
-                  className={`relative aspect-square rounded-2xl overflow-hidden border-2 transition-all cursor-pointer ${
+                  className={`relative aspect-square rounded-2xl overflow-hidden border-2 bg-slate-50 dark:bg-[#0F1C34] transition-all cursor-pointer ${
                     idx === activeImageIdx
                       ? "border-[#0B3B8C] dark:border-sky-400 ring-2 ring-[#0B3B8C]/20 dark:ring-sky-400/20"
                       : "border-slate-200 dark:border-slate-700 hover:border-blue-300"
@@ -164,7 +183,7 @@ export function ProductDetailClient({ product, settings }) {
                     alt={`${product.name} thumbnail ${idx + 1}`}
                     fill
                     sizes="120px"
-                    className="object-cover"
+                    className="object-contain p-1"
                   />
                 </button>
               ))}
@@ -360,10 +379,23 @@ export function ProductDetailClient({ product, settings }) {
               type="button"
               disabled={outOfStock}
               onClick={handleAddToCart}
-              className="flex-1 inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-full bg-[#0B3B8C] dark:bg-[#1D63DC] hover:bg-[#07265E] dark:hover:bg-[#1552BE] disabled:bg-slate-300 dark:disabled:bg-slate-700 text-white font-bold text-sm sm:text-base shadow-md shadow-blue-900/15 transition-all cursor-pointer disabled:cursor-not-allowed"
+              className={`flex-1 inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-full disabled:bg-slate-300 dark:disabled:bg-slate-700 text-white font-bold text-sm sm:text-base shadow-md transition-all cursor-pointer disabled:cursor-not-allowed ${
+                isInCart
+                  ? "bg-emerald-600 hover:bg-emerald-700 shadow-emerald-900/15"
+                  : "bg-[#0B3B8C] dark:bg-[#1D63DC] hover:bg-[#07265E] dark:hover:bg-[#1552BE] shadow-blue-900/15"
+              }`}
             >
-              <ShoppingBag className="h-5 w-5" />
-              <span>{outOfStock ? "Out of Stock" : "Add to Cart"}</span>
+              {isInCart ? (
+                <>
+                  <Check className="h-5 w-5 stroke-[2.5]" />
+                  <span>In Cart ({inCartQty}) — Add More</span>
+                </>
+              ) : (
+                <>
+                  <ShoppingBag className="h-5 w-5" />
+                  <span>{outOfStock ? "Out of Stock" : "Add to Cart"}</span>
+                </>
+              )}
             </button>
           </div>
 
@@ -403,6 +435,15 @@ export function ProductDetailClient({ product, settings }) {
           </div>
         </div>
       </div>
+
+      {lightboxOpen && (
+        <ImageLightbox
+          images={images}
+          initialIndex={activeImageIdx}
+          title={product.name}
+          onClose={() => setLightboxOpen(false)}
+        />
+      )}
     </div>
   );
 }

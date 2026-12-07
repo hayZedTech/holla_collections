@@ -37,35 +37,39 @@ export default async function HomePage() {
     `Hello ${settings.store_name || "Holla Collections"}! I'd love to browse or inquire about your products.`
   )}`;
 
-  const heroHighlights = [
-    {
-      title: "Fashion, Bags & Sneakers",
-      tag: "Trending Styles",
-      image: "/images/highlight-fashion.jpg",
-      href: "/shop?category=womens-fashion",
-      featured: true,
-    },
-    {
-      title: "Beauty & Jewellery",
-      tag: "Luxury Picks",
-      image: "/images/highlight-beauty.jpg",
-      href: "/shop?category=beauty-and-personal-care",
-    },
-    {
-      title: "Gadgets & Appliances",
-      tag: "Smart Living",
-      image: "/images/highlight-gadgets.jpg",
-      href: "/shop?category=gadgets-and-electronics",
-    },
-  ];
+  const heroBgUrl =
+    settings.hero_media?.background?.url || "/images/hero-bg.jpg";
+  const heroHighlights =
+    settings.hero_media?.highlights?.length === 3
+      ? settings.hero_media.highlights
+      : [
+          {
+            title: "Fashion, Bags & Sneakers",
+            tag: "Trending Styles",
+            url: "/images/highlight-fashion.jpg",
+            href: "/shop?category=womens-fashion",
+          },
+          {
+            title: "Beauty & Jewellery",
+            tag: "Luxury Picks",
+            url: "/images/highlight-beauty.jpg",
+            href: "/shop?category=beauty-and-personal-care",
+          },
+          {
+            title: "Gadgets & Appliances",
+            tag: "Smart Living",
+            url: "/images/highlight-gadgets.jpg",
+            href: "/shop?category=gadgets-and-electronics",
+          },
+        ];
 
   return (
     <div className="bg-white dark:bg-[#060D1B]">
       {/* HERO SECTION WITH FULL-BLEED E-COMMERCE BACKGROUND + HIGHLIGHT IMAGES */}
       <section className="relative overflow-hidden bg-[#061E4A] text-white">
-        {/* Background photography */}
+        {/* Background photography (editable from Admin -> Storefront & Settings) */}
         <Image
-          src="/images/hero-bg.jpg"
+          src={heroBgUrl}
           alt="Holla Collections lifestyle e-commerce backdrop"
           fill
           priority
@@ -163,12 +167,12 @@ export default async function HomePage() {
                   className="group col-span-2 relative h-44 sm:h-48 rounded-2xl overflow-hidden border border-white/25 shadow-xl"
                 >
                   <Image
-                    src={heroHighlights[0].image}
+                    src={heroHighlights[0].url}
                     alt={heroHighlights[0].title}
                     fill
                     priority
                     sizes="(max-width: 1024px) 100vw, 480px"
-                    className="object-cover group-hover:scale-105 transition-transform duration-500"
+                    className="object-cover object-top group-hover:scale-105 transition-transform duration-500"
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-[#041538]/90 via-[#041538]/25 to-transparent" />
                   <div className="absolute bottom-3.5 left-4 right-4 flex items-end justify-between gap-2">
@@ -187,18 +191,18 @@ export default async function HomePage() {
                 </Link>
 
                 {/* Two square highlight cards */}
-                {heroHighlights.slice(1).map((item) => (
+                {heroHighlights.slice(1).map((item, idx) => (
                   <Link
-                    key={item.title}
-                    href={item.href}
+                    key={`${item.title}-${idx}`}
+                    href={item.href || "/shop"}
                     className="group relative h-36 sm:h-40 rounded-2xl overflow-hidden border border-white/25 shadow-xl"
                   >
                     <Image
-                      src={item.image}
+                      src={item.url}
                       alt={item.title}
                       fill
                       sizes="(max-width: 1024px) 50vw, 240px"
-                      className="object-cover group-hover:scale-105 transition-transform duration-500"
+                      className="object-cover object-top group-hover:scale-105 transition-transform duration-500"
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-[#041538]/90 via-[#041538]/25 to-transparent" />
                     <div className="absolute bottom-3 left-3 right-3">

@@ -7,6 +7,7 @@ import {
   Check,
   ExternalLink,
   Heart,
+  Maximize2,
   Minus,
   Plus,
   Share2,
@@ -17,9 +18,10 @@ import { toast } from "sonner";
 import { useCart } from "@/context/CartContext";
 import { useWishlist } from "@/context/WishlistContext";
 import { formatNaira, getColorSwatch } from "@/lib/utils";
+import { ImageLightbox } from "@/components/store/ImageLightbox";
 
 export function QuickViewModal({ product, onClose }) {
-  const { addItem } = useCart();
+  const { items: cartItems, addItem } = useCart();
   const { isWishlisted, toggleWishlist } = useWishlist();
 
   const images = product.images || [];
@@ -30,12 +32,18 @@ export function QuickViewModal({ product, onClose }) {
   const [selectedSize, setSelectedSize] = useState(sizes[0] || null);
   const [selectedColor, setSelectedColor] = useState(colors[0] || null);
   const [quantity, setQuantity] = useState(1);
+  const [lightboxOpen, setLightboxOpen] = useState(false);
 
   const outOfStock = product.stock <= 0;
   const liked = isWishlisted(product.id);
   const activeImage = images[activeIdx]?.url || null;
   const hasDiscount =
     product.compare_at_price && product.compare_at_price > product.price;
+
+  const variantKey = `${product.id}::${selectedSize ?? ""}::${selectedColor ?? ""}`;
+  const inCartQty =
+    cartItems.find((i) => i.key === variantKey)?.quantity || 0;
+  const isInCart = inCartQty > 0;
 
   function handleAddToCart() {
     if (outOfStock) return;
@@ -91,17 +99,28 @@ export function QuickViewModal({ product, onClose }) {
           <X className="h-5 w-5" />
         </button>
 
-        {/* Left Image Column */}
+        {/* Left Image Column — complete uncropped image + tap to zoom */}
         <div className="md:col-span-6 p-5 bg-slate-50/70 dark:bg-[#0B1528] flex flex-col gap-3">
-          <div className="relative aspect-square rounded-2xl overflow-hidden bg-slate-100 dark:bg-slate-800 border border-slate-200/70 dark:border-slate-700">
+          <div
+            onClick={() => activeImage && setLightboxOpen(true)}
+            className={`relative aspect-square rounded-2xl overflow-hidden bg-white dark:bg-[#0A1324] border border-slate-200/70 dark:border-slate-700 ${
+              activeImage ? "cursor-zoom-in group" : ""
+            }`}
+          >
             {activeImage ? (
-              <Image
-                src={activeImage}
-                alt={product.name}
-                fill
-                sizes="(max-width: 768px) 100vw, 400px"
-                className="object-cover"
-              />
+              <>
+                <Image
+                  src={activeImage}
+                  alt={product.name}
+                  fill
+                  sizes="(max-width: 768px) 100vw, 400px"
+                  className="object-contain p-2"
+                />
+                <span className="absolute bottom-2.5 right-2.5 inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-slate-900/75 text-white text-[11px] font-semibold backdrop-blur-xs">
+                  <Maximize2 className="h-3 w-3" />
+                  <span>Preview</span>
+                </span>
+              </>
             ) : (
               <div className="h-full w-full flex items-center justify-center text-slate-400">
                 <ShoppingBag className="h-12 w-12" />
@@ -116,7 +135,7 @@ export function QuickViewModal({ product, onClose }) {
                   key={img.public_id || img.url}
                   type="button"
                   onClick={() => setActiveIdx(idx)}
-                  className={`relative h-14 w-14 rounded-xl overflow-hidden border-2 shrink-0 cursor-pointer ${
+                  className={`relative h-14 w-14 rounded-xl overflow-hidden border-2 bg-white dark:bg-[#0A1324] shrink-0 cursor-pointer ${
                     idx === activeIdx
                       ? "border-[#0B3B8C] dark:border-sky-400"
                       : "border-slate-200 dark:border-slate-700"
@@ -127,7 +146,7 @@ export function QuickViewModal({ product, onClose }) {
                     alt={`${product.name} ${idx + 1}`}
                     fill
                     sizes="56px"
-                    className="object-cover"
+                    className="object-contain p-0.5"
                   />
                 </button>
               ))}
@@ -274,10 +293,23 @@ export function QuickViewModal({ product, onClose }) {
               type="button"
               disabled={outOfStock}
               onClick={handleAddToCart}
-              className="flex-1 inline-flex items-center justify-center gap-2 px-5 py-3 rounded-full bg-[#0B3B8C] dark:bg-[#1D63DC] hover:bg-[#07265E] disabled:bg-slate-300 dark:disabled:bg-slate-700 text-white text-sm font-bold cursor-pointer"
+              className={`flex-1 inline-flex items-center justify-center gap-2 px-5 py-3 rounded-full disabled:bg-slate-300 dark:disabled:bg-slate-700 text-white text-sm font-bold transition-colors cursor-pointer ${
+                isInCart
+                  ? "bg-emerald-600 hover:bg-emerald-700"
+                  : "bg-[#0B3B8C] dark:bg-[#1D63DC] hover:bg-[#07265E]"
+              }`}
             >
-              <ShoppingBag className="h-4 w-4" />
-              <span>{outOfStock ? "Out of Stock" : "Add to Cart"}</span>
+              {isInCart ? (
+                <>
+                  <Check className="h-4 w-4 stroke-[2.5]" />
+                  <span>In Cart ({inCartQty}) — Add More</span>
+                </>
+              ) : (
+                <>
+                  <ShoppingBag className="h-4 w-4" />
+                  <span>{outOfStock ? "Out of Stock" : "Add to Cart"}</span>
+                </>
+              )}
             </button>
           </div>
 
@@ -322,6 +354,15 @@ export function QuickViewModal({ product, onClose }) {
           </div>
         </div>
       </div>
+
+      {lightboxOpen && (
+        <ImageLightbox
+          images={images}
+          initialIndex={activeIdx}
+          title={product.name}
+          onClose={() => setLightboxOpen(false)}
+        />
+      )}
     </div>
   );
 }

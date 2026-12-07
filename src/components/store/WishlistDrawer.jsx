@@ -115,7 +115,7 @@ export function WishlistDrawer() {
                       <Link
                         href={`/product/${item.slug}`}
                         onClick={closeWishlist}
-                        className="relative h-20 w-20 rounded-xl bg-slate-100 dark:bg-slate-800 overflow-hidden shrink-0 border border-slate-200/70 dark:border-slate-700"
+                        className="relative h-20 w-20 rounded-xl bg-slate-50 dark:bg-[#0F1C34] overflow-hidden shrink-0 border border-slate-200/70 dark:border-slate-700"
                       >
                         {item.image ? (
                           <Image
@@ -123,7 +123,7 @@ export function WishlistDrawer() {
                             alt={item.name}
                             fill
                             sizes="80px"
-                            className="object-cover"
+                            className="object-contain p-1"
                           />
                         ) : (
                           <div className="h-full w-full flex items-center justify-center text-slate-400">
