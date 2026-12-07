@@ -31,6 +31,7 @@ export function StoreHeader({ settings }) {
     { href: "/shop", label: "Shop All" },
     { href: "/categories", label: "Categories" },
     { href: "/how-to-order", label: "How to Order" },
+    { href: "/support", label: "Support" },
   ];
 
   function isLinkActive(href) {

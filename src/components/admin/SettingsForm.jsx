@@ -13,10 +13,12 @@ import {
   RotateCcw,
   Save,
   Share2,
+  ShieldCheck,
 } from "lucide-react";
 import { toast } from "sonner";
 import { compressImageForUpload } from "@/lib/imageCompression";
 import { confirmAction } from "@/lib/swal";
+import { AccountSecurityPanel } from "@/components/admin/AccountSecurityPanel";
 
 const FALLBACK_HERO_MEDIA = {
   background: { url: "/images/hero-bg.jpg", public_id: "" },
@@ -50,6 +52,7 @@ const TABS = [
   { id: "media", label: "Hero Images", icon: Images },
   { id: "bank", label: "Bank & Transfer", icon: Building2 },
   { id: "contact", label: "Phones & Follow Us", icon: Share2 },
+  { id: "account", label: "Account & Security", icon: ShieldCheck },
 ];
 
 function ensureHeroMedia(raw) {
@@ -66,7 +69,11 @@ function ensureHeroMedia(raw) {
   };
 }
 
-export function SettingsForm({ initialSettings, categories = [] }) {
+export function SettingsForm({
+  initialSettings,
+  categories = [],
+  currentUserEmail = "",
+}) {
   const [form, setForm] = useState({
     ...initialSettings,
     hero_media: ensureHeroMedia(initialSettings.hero_media),
@@ -253,7 +260,7 @@ export function SettingsForm({ initialSettings, categories = [] }) {
   ];
 
   return (
-    <form onSubmit={handleSubmit} className="max-w-4xl mx-auto space-y-6">
+    <div className="max-w-4xl mx-auto space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white">
@@ -261,22 +268,25 @@ export function SettingsForm({ initialSettings, categories = [] }) {
           </h1>
           <p className="text-sm text-slate-600 dark:text-slate-200 mt-1">
             Customize your hero texts, hero images, bank transfer account, phone
-            numbers, and Follow Us social links anytime.
+            numbers, Follow Us links, and admin login security.
           </p>
         </div>
 
-        <button
-          type="submit"
-          disabled={saving || Boolean(uploadingSlot)}
-          className="inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-full bg-[#0B3B8C] dark:bg-[#1D63DC] hover:bg-[#07265E] disabled:opacity-60 text-white font-bold text-sm shadow-md shadow-blue-900/15 transition-all cursor-pointer shrink-0"
-        >
-          {saving ? (
-            <Loader2 className="h-4 w-4 animate-spin" />
-          ) : (
-            <Save className="h-4 w-4" />
-          )}
-          <span>Save All Changes</span>
-        </button>
+        {activeTab !== "account" && (
+          <button
+            type="button"
+            onClick={handleSubmit}
+            disabled={saving || Boolean(uploadingSlot)}
+            className="inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-full bg-[#0B3B8C] dark:bg-[#1D63DC] hover:bg-[#07265E] disabled:opacity-60 text-white font-bold text-sm shadow-md shadow-blue-900/15 transition-all cursor-pointer shrink-0"
+          >
+            {saving ? (
+              <Loader2 className="h-4 w-4 animate-spin" />
+            ) : (
+              <Save className="h-4 w-4" />
+            )}
+            <span>Save All Changes</span>
+          </button>
+        )}
       </div>
 
       {/* Section Tabs */}
@@ -934,20 +944,27 @@ export function SettingsForm({ initialSettings, categories = [] }) {
         </div>
       )}
 
-      <div className="flex justify-end">
-        <button
-          type="submit"
-          disabled={saving || Boolean(uploadingSlot)}
-          className="inline-flex items-center gap-2 px-7 py-3 rounded-full bg-[#0B3B8C] dark:bg-[#1D63DC] hover:bg-[#07265E] disabled:opacity-60 text-white font-bold text-sm shadow-md shadow-blue-900/15 transition-all cursor-pointer"
-        >
-          {saving ? (
-            <Loader2 className="h-4 w-4 animate-spin" />
-          ) : (
-            <Save className="h-4 w-4" />
-          )}
-          <span>Save All Changes</span>
-        </button>
-      </div>
-    </form>
+      {activeTab === "account" && (
+        <AccountSecurityPanel currentUserEmail={currentUserEmail} />
+      )}
+
+      {activeTab !== "account" && (
+        <div className="flex justify-end">
+          <button
+            type="button"
+            onClick={handleSubmit}
+            disabled={saving || Boolean(uploadingSlot)}
+            className="inline-flex items-center gap-2 px-7 py-3 rounded-full bg-[#0B3B8C] dark:bg-[#1D63DC] hover:bg-[#07265E] disabled:opacity-60 text-white font-bold text-sm shadow-md shadow-blue-900/15 transition-all cursor-pointer"
+          >
+            {saving ? (
+              <Loader2 className="h-4 w-4 animate-spin" />
+            ) : (
+              <Save className="h-4 w-4" />
+            )}
+            <span>Save All Changes</span>
+          </button>
+        </div>
+      )}
+    </div>
   );
 }

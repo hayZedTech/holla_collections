@@ -76,7 +76,9 @@ export function OrderManager({ initialOrders }) {
         prev.map((o) => (o.id === order.id ? data.order : o))
       );
       toast.success(
-        `Order marked as ${ORDER_STATUS_META[nextStatus].label}`
+        data.emailNotification?.sent
+          ? `Order marked as ${ORDER_STATUS_META[nextStatus].label} — email sent to customer!`
+          : `Order marked as ${ORDER_STATUS_META[nextStatus].label}`
       );
     } catch {
       toast.error("Network error while updating status.");

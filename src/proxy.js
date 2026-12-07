@@ -39,8 +39,14 @@ export async function proxy(request) {
   } = await supabase.auth.getUser();
 
   const pathname = request.nextUrl.pathname;
+  const publicAdminPaths = [
+    "/admin/login",
+    "/admin/forgot-password",
+    "/admin/reset-password",
+  ];
+  const isPublicAdminPath = publicAdminPaths.includes(pathname);
 
-  if (pathname.startsWith("/admin") && pathname !== "/admin/login") {
+  if (pathname.startsWith("/admin") && !isPublicAdminPath) {
     if (!user) {
       const loginUrl = new URL("/admin/login", request.url);
       loginUrl.searchParams.set("redirect", pathname);

@@ -66,6 +66,14 @@ export function StoreFooter({ settings }) {
                   How to Order &amp; Pay
                 </Link>
               </li>
+              <li>
+                <Link
+                  href="/support"
+                  className="hover:text-sky-200 transition-colors"
+                >
+                  Support &amp; Complaints
+                </Link>
+              </li>
             </ul>
           </div>
 

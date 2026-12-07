@@ -5,6 +5,8 @@ import {
   createServerSupabaseClient,
   requireAdminUser,
 } from "@/lib/supabase/server";
+import { getStoreSettings } from "@/lib/data";
+import { sendNewOrderEmails } from "@/lib/email";
 
 export async function GET() {
   const { user, error: authError } = await requireAdminUser();
@@ -182,12 +184,24 @@ export async function POST(request) {
     }
 
     revalidateTag("products", { expire: 0 });
+
+    const fullOrder = {
+      ...createdOrder,
+      items: orderItemsPayload,
+    };
+
+    // Send Brevo transactional emails (admin new-order alert + customer confirmation)
+    // Safely awaited with catch so email issues never block checkout
+    try {
+      const settings = await getStoreSettings();
+      await sendNewOrderEmails(fullOrder, settings);
+    } catch (emailErr) {
+      console.error("[Orders] Failed to send order emails:", emailErr);
+    }
+
     return NextResponse.json(
       {
-        order: {
-          ...createdOrder,
-          items: orderItemsPayload,
-        },
+        order: fullOrder,
       },
       { status: 201 }
     );

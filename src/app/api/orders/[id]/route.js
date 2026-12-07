@@ -3,6 +3,8 @@ import {
   createServerSupabaseClient,
   requireAdminUser,
 } from "@/lib/supabase/server";
+import { getStoreSettings } from "@/lib/data";
+import { sendOrderStatusEmail } from "@/lib/email";
 
 const ALLOWED_STATUSES = new Set([
   "pending_payment",
@@ -50,7 +52,15 @@ export async function PATCH(request, context) {
       return NextResponse.json({ error: error.message }, { status: 400 });
     }
 
-    return NextResponse.json({ order: data });
+    let emailNotification = { sent: false, skipped: true };
+    try {
+      const settings = await getStoreSettings();
+      emailNotification = await sendOrderStatusEmail(data, status, settings);
+    } catch (emailErr) {
+      console.error("[Orders] Failed to send status email:", emailErr);
+    }
+
+    return NextResponse.json({ order: data, emailNotification });
   } catch (err) {
     const message =
       err instanceof Error ? err.message : "Failed to update order.";
