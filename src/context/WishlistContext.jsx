@@ -108,6 +108,8 @@ export function WishlistProvider({ children }) {
         (product.sizes && product.sizes.length > 0) ||
           (product.colors && product.colors.length > 0)
       ),
+      defaultSize: product.sizes?.[0] ?? null,
+      defaultColor: product.colors?.[0] ?? null,
     };
     writeWishlist([entry, ...prev]);
     return true;
