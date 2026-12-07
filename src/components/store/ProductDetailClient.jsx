@@ -68,7 +68,6 @@ export function ProductDetailClient({ product, settings }) {
       quantity,
       maxStock: product.stock,
     });
-    toast.success(`${product.name} added to your cart`);
   }
 
   async function handleShare() {

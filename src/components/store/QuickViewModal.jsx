@@ -51,7 +51,6 @@ export function QuickViewModal({ product, onClose }) {
       maxStock: product.stock,
     });
     onClose();
-    toast.success(`${product.name} added to cart`);
   }
 
   async function handleShare() {

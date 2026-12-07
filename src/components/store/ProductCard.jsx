@@ -63,7 +63,6 @@ export function ProductCard({ product }) {
       quantity: 1,
       maxStock: product.stock,
     });
-    toast.success(`${product.name} added to cart`);
   }
 
   function handleToggleWishlist(e) {

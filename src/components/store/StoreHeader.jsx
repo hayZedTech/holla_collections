@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
+import { motion } from "framer-motion";
 import { Heart, Menu, MessageCircle, Search, ShoppingBag, X } from "lucide-react";
 import { BrandLogo } from "@/components/BrandLogo";
 import { ThemeToggle } from "@/components/ThemeToggle";
@@ -13,7 +14,7 @@ import { normalizeWhatsAppNumber } from "@/lib/utils";
 export function StoreHeader({ settings }) {
   const pathname = usePathname();
   const router = useRouter();
-  const { totalItems, openCart } = useCart();
+  const { totalItems, cartBump, openCart } = useCart();
   const { count: wishlistCount, openWishlist } = useWishlist();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
@@ -141,10 +142,14 @@ export function StoreHeader({ settings }) {
               <span>Chat Us</span>
             </a>
 
-            <button
+            <motion.button
+              key={`cart-btn-${cartBump}`}
               type="button"
               onClick={openCart}
-              className="relative inline-flex items-center justify-center gap-1.5 h-9 px-2.5 sm:h-10 sm:px-4 rounded-full bg-[#0B3B8C] dark:bg-[#1D63DC] hover:bg-[#07265E] dark:hover:bg-[#1552BE] text-white text-xs sm:text-sm font-semibold shadow-sm shadow-blue-900/15 transition-all cursor-pointer shrink-0"
+              initial={cartBump > 0 ? { scale: 1.18 } : false}
+              animate={{ scale: 1 }}
+              transition={{ type: "spring", stiffness: 500, damping: 20 }}
+              className="relative inline-flex items-center justify-center gap-1.5 h-9 px-2.5 sm:h-10 sm:px-4 rounded-full bg-[#0B3B8C] dark:bg-[#1D63DC] hover:bg-[#07265E] dark:hover:bg-[#1552BE] text-white text-xs sm:text-sm font-semibold shadow-sm shadow-blue-900/15 transition-colors cursor-pointer shrink-0"
               aria-label="Open shopping cart"
             >
               <ShoppingBag className="h-4 w-4" />
@@ -154,7 +159,7 @@ export function StoreHeader({ settings }) {
                   {totalItems}
                 </span>
               )}
-            </button>
+            </motion.button>
 
             <button
               type="button"

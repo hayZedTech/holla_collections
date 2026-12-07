@@ -4,10 +4,14 @@ import React, {
   createContext,
   useCallback,
   useContext,
+  useEffect,
   useMemo,
+  useRef,
   useState,
   useSyncExternalStore,
 } from "react";
+import { AnimatePresence, motion } from "framer-motion";
+import { Check } from "lucide-react";
 
 const STORAGE_KEY = "holla_collections_cart_v1";
 const CART_EVENT = "holla-cart-updated";
@@ -77,6 +81,15 @@ export function CartProvider({ children }) {
   }, [rawCart]);
 
   const [isOpen, setIsOpen] = useState(false);
+  const [addedFeedback, setAddedFeedback] = useState(null);
+  const [cartBump, setCartBump] = useState(0);
+  const timerRef = useRef(null);
+
+  useEffect(() => {
+    return () => {
+      if (timerRef.current) clearTimeout(timerRef.current);
+    };
+  }, []);
 
   const openCart = useCallback(() => setIsOpen(true), []);
   const closeCart = useCallback(() => setIsOpen(false), []);
@@ -99,7 +112,17 @@ export function CartProvider({ children }) {
     }
 
     writeCartItems(next);
-    setIsOpen(true);
+    setCartBump((n) => n + 1);
+
+    // Show sleek centered checkmark alert that disappears quickly (do NOT open cart drawer)
+    if (timerRef.current) clearTimeout(timerRef.current);
+    setAddedFeedback({
+      id: Date.now(),
+      name: incoming.name,
+    });
+    timerRef.current = setTimeout(() => {
+      setAddedFeedback(null);
+    }, 1150);
   }, []);
 
   const updateQuantity = useCallback((key, quantity) => {
@@ -146,6 +169,7 @@ export function CartProvider({ children }) {
       isOpen,
       totalItems,
       subtotal,
+      cartBump,
       openCart,
       closeCart,
       toggleCart,
@@ -159,6 +183,7 @@ export function CartProvider({ children }) {
       isOpen,
       totalItems,
       subtotal,
+      cartBump,
       openCart,
       closeCart,
       toggleCart,
@@ -169,7 +194,37 @@ export function CartProvider({ children }) {
     ]
   );
 
-  return <CartContext.Provider value={value}>{children}</CartContext.Provider>;
+  return (
+    <CartContext.Provider value={value}>
+      {children}
+
+      {/* Centered quick checkmark alert on Add to Cart */}
+      <AnimatePresence>
+        {addedFeedback && (
+          <div className="fixed inset-0 z-[70] pointer-events-none flex items-center justify-center p-4">
+            <motion.div
+              key={addedFeedback.id}
+              initial={{ opacity: 0, scale: 0.78 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0, scale: 0.9 }}
+              transition={{ type: "spring", stiffness: 420, damping: 26 }}
+              className="flex flex-col items-center text-center bg-slate-900/92 dark:bg-[#0F1C34]/95 text-white backdrop-blur-md border border-white/15 rounded-3xl px-7 py-5 shadow-2xl max-w-[260px]"
+            >
+              <div className="h-12 w-12 rounded-full bg-emerald-500 text-white flex items-center justify-center shadow-lg shadow-emerald-500/35 mb-2.5">
+                <Check className="h-7 w-7 stroke-[3]" />
+              </div>
+              <p className="text-sm font-bold tracking-wide">Added to Cart</p>
+              {addedFeedback.name && (
+                <p className="text-xs text-white/85 line-clamp-1 mt-0.5 max-w-[210px]">
+                  {addedFeedback.name}
+                </p>
+              )}
+            </motion.div>
+          </div>
+        )}
+      </AnimatePresence>
+    </CartContext.Provider>
+  );
 }
 
 export function useCart() {

@@ -40,7 +40,6 @@ export function WishlistDrawer() {
       maxStock: item.stock,
     });
     closeWishlist();
-    toast.success(`${item.name} added to cart`);
   }
 
   return (
