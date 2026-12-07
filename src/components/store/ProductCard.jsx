@@ -21,7 +21,7 @@ import { QuickViewModal } from "@/components/store/QuickViewModal";
 import { ImageLightbox } from "@/components/store/ImageLightbox";
 
 export function ProductCard({ product }) {
-  const { items: cartItems, addItem } = useCart();
+  const { items: cartItems, addItem, openCart } = useCart();
   const { isWishlisted, toggleWishlist } = useWishlist();
   const [quickViewOpen, setQuickViewOpen] = useState(false);
   const [lightboxOpen, setLightboxOpen] = useState(false);
@@ -57,6 +57,12 @@ export function ProductCard({ product }) {
     e.stopPropagation();
 
     if (outOfStock) return;
+
+    // Already in cart: open the cart drawer instead of adding duplicates
+    if (isInCart) {
+      openCart();
+      return;
+    }
 
     if (hasVariants) {
       setQuickViewOpen(true);

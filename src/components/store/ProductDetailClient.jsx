@@ -27,7 +27,7 @@ import {
 import { ImageLightbox } from "@/components/store/ImageLightbox";
 
 export function ProductDetailClient({ product, settings }) {
-  const { items: cartItems, addItem } = useCart();
+  const { items: cartItems, addItem, updateQuantity, openCart } = useCart();
   const { isWishlisted, toggleWishlist } = useWishlist();
   const images = product.images || [];
   const sizes = product.sizes || [];
@@ -56,6 +56,10 @@ export function ProductDetailClient({ product, settings }) {
 
   function handleAddToCart() {
     if (outOfStock) return;
+    if (isInCart) {
+      openCart();
+      return;
+    }
     if (sizes.length > 0 && !selectedSize) {
       toast.error("Please select a size.");
       return;
@@ -352,22 +356,37 @@ export function ProductDetailClient({ product, settings }) {
             <div className="inline-flex items-center justify-between rounded-full border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0F1C34] px-2 py-1.5 sm:w-36">
               <button
                 type="button"
-                disabled={quantity <= 1 || outOfStock}
-                onClick={() => setQuantity((q) => Math.max(1, q - 1))}
+                disabled={isInCart ? outOfStock : quantity <= 1 || outOfStock}
+                onClick={() => {
+                  if (isInCart) {
+                    updateQuantity(variantKey, inCartQty - 1);
+                  } else {
+                    setQuantity((q) => Math.max(1, q - 1));
+                  }
+                }}
                 className="p-2 text-slate-700 dark:text-slate-200 hover:text-[#0B3B8C] dark:hover:text-sky-300 disabled:opacity-40 cursor-pointer"
                 aria-label="Decrease quantity"
               >
                 <Minus className="h-4 w-4" />
               </button>
               <span className="text-sm font-bold text-slate-900 dark:text-white">
-                {quantity}
+                {isInCart ? inCartQty : quantity}
               </span>
               <button
                 type="button"
-                disabled={outOfStock || quantity >= product.stock}
-                onClick={() =>
-                  setQuantity((q) => Math.min(product.stock, q + 1))
+                disabled={
+                  outOfStock ||
+                  (isInCart
+                    ? inCartQty >= product.stock
+                    : quantity >= product.stock)
                 }
+                onClick={() => {
+                  if (isInCart) {
+                    updateQuantity(variantKey, inCartQty + 1);
+                  } else {
+                    setQuantity((q) => Math.min(product.stock, q + 1));
+                  }
+                }}
                 className="p-2 text-slate-700 dark:text-slate-200 hover:text-[#0B3B8C] dark:hover:text-sky-300 disabled:opacity-40 cursor-pointer"
                 aria-label="Increase quantity"
               >
@@ -388,7 +407,7 @@ export function ProductDetailClient({ product, settings }) {
               {isInCart ? (
                 <>
                   <Check className="h-5 w-5 stroke-[2.5]" />
-                  <span>In Cart ({inCartQty}) — Add More</span>
+                  <span>View Cart ({inCartQty})</span>
                 </>
               ) : (
                 <>

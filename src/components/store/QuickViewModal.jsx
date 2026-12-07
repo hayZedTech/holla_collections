@@ -21,7 +21,7 @@ import { formatNaira, getColorSwatch } from "@/lib/utils";
 import { ImageLightbox } from "@/components/store/ImageLightbox";
 
 export function QuickViewModal({ product, onClose }) {
-  const { items: cartItems, addItem } = useCart();
+  const { items: cartItems, addItem, updateQuantity, openCart } = useCart();
   const { isWishlisted, toggleWishlist } = useWishlist();
 
   const images = product.images || [];
@@ -47,6 +47,11 @@ export function QuickViewModal({ product, onClose }) {
 
   function handleAddToCart() {
     if (outOfStock) return;
+    if (isInCart) {
+      onClose();
+      openCart();
+      return;
+    }
     addItem({
       productId: product.id,
       slug: product.slug,
@@ -268,22 +273,39 @@ export function QuickViewModal({ product, onClose }) {
             <div className="inline-flex items-center rounded-full border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0A1324] px-1.5 py-1">
               <button
                 type="button"
-                disabled={quantity <= 1 || outOfStock}
-                onClick={() => setQuantity((q) => Math.max(1, q - 1))}
+                disabled={isInCart ? outOfStock : quantity <= 1 || outOfStock}
+                onClick={() => {
+                  if (isInCart) {
+                    updateQuantity(variantKey, inCartQty - 1);
+                  } else {
+                    setQuantity((q) => Math.max(1, q - 1));
+                  }
+                }}
                 className="p-1.5 text-slate-700 dark:text-slate-200 disabled:opacity-40 cursor-pointer"
+                aria-label="Decrease quantity"
               >
                 <Minus className="h-3.5 w-3.5" />
               </button>
               <span className="px-2.5 text-xs font-bold text-slate-900 dark:text-white">
-                {quantity}
+                {isInCart ? inCartQty : quantity}
               </span>
               <button
                 type="button"
-                disabled={outOfStock || quantity >= product.stock}
-                onClick={() =>
-                  setQuantity((q) => Math.min(product.stock, q + 1))
+                disabled={
+                  outOfStock ||
+                  (isInCart
+                    ? inCartQty >= product.stock
+                    : quantity >= product.stock)
                 }
+                onClick={() => {
+                  if (isInCart) {
+                    updateQuantity(variantKey, inCartQty + 1);
+                  } else {
+                    setQuantity((q) => Math.min(product.stock, q + 1));
+                  }
+                }}
                 className="p-1.5 text-slate-700 dark:text-slate-200 disabled:opacity-40 cursor-pointer"
+                aria-label="Increase quantity"
               >
                 <Plus className="h-3.5 w-3.5" />
               </button>
@@ -302,7 +324,7 @@ export function QuickViewModal({ product, onClose }) {
               {isInCart ? (
                 <>
                   <Check className="h-4 w-4 stroke-[2.5]" />
-                  <span>In Cart ({inCartQty}) — Add More</span>
+                  <span>View Cart ({inCartQty})</span>
                 </>
               ) : (
                 <>

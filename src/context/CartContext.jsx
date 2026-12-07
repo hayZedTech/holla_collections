@@ -119,6 +119,7 @@ export function CartProvider({ children }) {
     setAddedFeedback({
       id: Date.now(),
       name: incoming.name,
+      label: existing ? "Cart Updated" : "Added to Cart",
     });
     timerRef.current = setTimeout(() => {
       setAddedFeedback(null);
@@ -213,7 +214,9 @@ export function CartProvider({ children }) {
               <div className="h-12 w-12 rounded-full bg-emerald-500 text-white flex items-center justify-center shadow-lg shadow-emerald-500/35 mb-2.5">
                 <Check className="h-7 w-7 stroke-[3]" />
               </div>
-              <p className="text-sm font-bold tracking-wide">Added to Cart</p>
+              <p className="text-sm font-bold tracking-wide">
+                {addedFeedback.label || "Added to Cart"}
+              </p>
               {addedFeedback.name && (
                 <p className="text-xs text-white/85 line-clamp-1 mt-0.5 max-w-[210px]">
                   {addedFeedback.name}
