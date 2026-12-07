@@ -19,6 +19,7 @@ import {
   getStoreSettings,
 } from "@/lib/data";
 import { formatNaira, ORDER_STATUS_META } from "@/lib/utils";
+import { ResponsiveMobileCard } from "@/components/admin/ResponsiveMobileCard";
 
 export const dynamic = "force-dynamic";
 
@@ -233,60 +234,115 @@ export default async function AdminOverviewPage() {
             </p>
           </div>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-sm">
-              <thead className="bg-slate-50 dark:bg-[#0B1528] text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-200">
-                <tr>
-                  <th className="px-6 py-3">Order Ref</th>
-                  <th className="px-6 py-3">Customer</th>
-                  <th className="px-6 py-3">State</th>
-                  <th className="px-6 py-3">Total</th>
-                  <th className="px-6 py-3">Status</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
-                {recentOrders.map((order) => {
-                  const meta =
-                    ORDER_STATUS_META[order.status] ||
-                    ORDER_STATUS_META.pending_payment;
-                  return (
-                    <tr
-                      key={order.id}
-                      className="hover:bg-slate-50/70 dark:hover:bg-slate-800/40"
-                    >
-                      <td className="px-6 py-3.5 font-bold text-[#0B3B8C] dark:text-sky-300">
-                        {order.order_number}
-                      </td>
-                      <td className="px-6 py-3.5">
-                        <p className="font-semibold text-slate-900 dark:text-white">
-                          {order.customer_name}
-                        </p>
-                        <p className="text-xs text-slate-600 dark:text-slate-300">
-                          {order.customer_phone}
-                        </p>
-                      </td>
-                      <td className="px-6 py-3.5 text-slate-700 dark:text-slate-200">
-                        {order.delivery_state}
-                      </td>
-                      <td className="px-6 py-3.5 font-bold text-slate-900 dark:text-white">
-                        {formatNaira(Number(order.total))}
-                      </td>
-                      <td className="px-6 py-3.5">
-                        <span
-                          className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold border ${meta.colorClass}`}
-                        >
+          <>
+            {/* Desktop Table (md / >= 768px) */}
+            <div className="hidden md:block overflow-x-auto">
+              <table className="w-full text-left text-sm">
+                <thead className="bg-slate-50 dark:bg-[#0B1528] text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-200">
+                  <tr>
+                    <th className="px-6 py-3">Order Ref</th>
+                    <th className="px-6 py-3">Customer</th>
+                    <th className="px-6 py-3">State</th>
+                    <th className="px-6 py-3">Total</th>
+                    <th className="px-6 py-3">Status</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+                  {recentOrders.map((order) => {
+                    const meta =
+                      ORDER_STATUS_META[order.status] ||
+                      ORDER_STATUS_META.pending_payment;
+                    return (
+                      <tr
+                        key={order.id}
+                        className="hover:bg-slate-50/70 dark:hover:bg-slate-800/40"
+                      >
+                        <td className="px-6 py-3.5 font-bold font-mono text-[#0B3B8C] dark:text-sky-300">
+                          {order.order_number}
+                        </td>
+                        <td className="px-6 py-3.5">
+                          <p className="font-semibold text-slate-900 dark:text-white">
+                            {order.customer_name}
+                          </p>
+                          <p className="text-xs text-slate-600 dark:text-slate-300">
+                            {order.customer_phone}
+                          </p>
+                        </td>
+                        <td className="px-6 py-3.5 text-slate-700 dark:text-slate-200">
+                          {order.delivery_state}
+                        </td>
+                        <td className="px-6 py-3.5 font-bold text-slate-900 dark:text-white">
+                          {formatNaira(Number(order.total))}
+                        </td>
+                        <td className="px-6 py-3.5">
                           <span
-                            className={`h-1.5 w-1.5 rounded-full ${meta.dotClass}`}
-                          />
-                          {meta.label}
-                        </span>
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
+                            className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold border ${meta.colorClass}`}
+                          >
+                            <span
+                              className={`h-1.5 w-1.5 rounded-full ${meta.dotClass}`}
+                            />
+                            {meta.label}
+                          </span>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+
+            {/* Mobile 3-Tier Cards (< 768px) */}
+            <div className="md:hidden p-3.5 space-y-3 bg-slate-50/50 dark:bg-[#0B1528]">
+              {recentOrders.map((order) => {
+                const meta =
+                  ORDER_STATUS_META[order.status] ||
+                  ORDER_STATUS_META.pending_payment;
+                return (
+                  <ResponsiveMobileCard
+                    key={order.id}
+                    avatar={
+                      <div className="h-9 w-9 rounded-xl bg-[#EFF6FF] dark:bg-[#1D63DC]/20 text-[#0B3B8C] dark:text-sky-300 flex items-center justify-center">
+                        <ShoppingCart className="h-4.5 w-4.5" />
+                      </div>
+                    }
+                    title={order.customer_name}
+                    subtitle={order.order_number}
+                    badge={
+                      <span
+                        className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold border ${meta.colorClass}`}
+                      >
+                        <span
+                          className={`h-1.5 w-1.5 rounded-full ${meta.dotClass}`}
+                        />
+                        {meta.label}
+                      </span>
+                    }
+                    rows={[
+                      { label: "Phone", value: order.customer_phone },
+                      { label: "State", value: order.delivery_state },
+                      {
+                        label: "Total",
+                        value: (
+                          <span className="text-[#0B3B8C] dark:text-sky-300">
+                            {formatNaira(Number(order.total))}
+                          </span>
+                        ),
+                      },
+                    ]}
+                    actions={
+                      <Link
+                        href="/admin/orders"
+                        className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-[#EFF6FF] dark:bg-[#1D63DC]/20 text-[#0B3B8C] dark:text-sky-200 text-xs font-bold"
+                      >
+                        <span>Manage Order</span>
+                        <ArrowRight className="h-3.5 w-3.5" />
+                      </Link>
+                    }
+                  />
+                );
+              })}
+            </div>
+          </>
         )}
       </div>
     </div>
