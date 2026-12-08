@@ -66,22 +66,22 @@ export function AccountSecurityPanel({ currentUserEmail }) {
 
     setEmailSaving(true);
     try {
-      const supabase = createClient();
-      const emailRedirectTo = `${window.location.origin}/auth/callback?next=/admin/settings`;
-      const { error } = await supabase.auth.updateUser(
-        { email: cleanEmail },
-        { emailRedirectTo }
-      );
+      const res = await fetch("/api/auth/change-email", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ new_email: cleanEmail }),
+      });
+      const data = await res.json();
 
-      if (error) {
-        toast.error(error.message || "Could not update admin email.");
+      if (!res.ok) {
+        toast.error(data.error || "Could not update admin email.");
         return;
       }
 
       setEmailPendingNotice(cleanEmail);
       setNewEmail("");
       toast.success(
-        "Confirmation email sent! Click the link in your inbox to finish changing your email."
+        "Confirmation email sent! Click the link in your new inbox to finish changing your email."
       );
     } catch (err) {
       toast.error(
@@ -171,14 +171,14 @@ export function AccountSecurityPanel({ currentUserEmail }) {
 
     setSendingReset(true);
     try {
-      const supabase = createClient();
-      const redirectTo = `${window.location.origin}/auth/callback?next=/admin/reset-password`;
-      const { error } = await supabase.auth.resetPasswordForEmail(
-        currentUserEmail,
-        { redirectTo }
-      );
-      if (error) {
-        toast.error(error.message || "Could not send reset email.");
+      const res = await fetch("/api/auth/forgot-password", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: currentUserEmail }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        toast.error(data.error || "Could not send reset email.");
         return;
       }
       toast.success(`Password reset link sent to ${currentUserEmail}`);

@@ -6,25 +6,14 @@ import { ArrowLeft, CheckCircle2, Loader2, Mail } from "lucide-react";
 import { toast } from "sonner";
 import { BrandLogo } from "@/components/BrandLogo";
 import { ThemeToggle } from "@/components/ThemeToggle";
-import {
-  createClient,
-  isSupabaseClientConfigured,
-} from "@/lib/supabase/client";
 
 export default function AdminForgotPasswordPage() {
   const [email, setEmail] = useState("");
   const [loading, setLoading] = useState(false);
   const [sent, setSent] = useState(false);
 
-  const configured = isSupabaseClientConfigured();
-
   async function handleSendReset(e) {
     e.preventDefault();
-    if (!configured) {
-      toast.error("Supabase is not configured.");
-      return;
-    }
-
     const cleanEmail = email.trim();
     if (!cleanEmail) {
       toast.error("Please enter your admin email address.");
@@ -33,14 +22,15 @@ export default function AdminForgotPasswordPage() {
 
     setLoading(true);
     try {
-      const supabase = createClient();
-      const redirectTo = `${window.location.origin}/auth/callback?next=/admin/reset-password`;
-      const { error } = await supabase.auth.resetPasswordForEmail(cleanEmail, {
-        redirectTo,
+      const res = await fetch("/api/auth/forgot-password", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: cleanEmail }),
       });
+      const data = await res.json();
 
-      if (error) {
-        toast.error(error.message || "Could not send reset link.");
+      if (!res.ok) {
+        toast.error(data.error || "Could not send reset link.");
         return;
       }
 

@@ -404,3 +404,92 @@ export async function sendSupportMessageEmails(ticket, settings) {
 
   return { admin: adminResult, customer: customerResult };
 }
+
+/**
+ * 4. Sends a branded Admin Password Reset email via Brevo.
+ */
+export async function sendAdminPasswordResetEmail({ email, resetUrl, settings }) {
+  const storeName = settings?.store_name || "Holla Collections";
+
+  const bodyHtml = `
+    <p style="margin:0 0 12px;">Hello,</p>
+    <p style="margin:0 0 16px;">We received a request to reset the password for your <strong>${escapeHtml(storeName)} Admin Portal</strong> account (<strong>${escapeHtml(email)}</strong>).</p>
+    <div style="text-align:center;margin:22px 0;">
+      <a href="${escapeHtml(resetUrl)}" style="display:inline-block;padding:13px 28px;border-radius:999px;background-color:#0B3B8C;color:#ffffff;font-weight:700;font-size:14px;text-decoration:none;">
+        Reset Admin Password
+      </a>
+    </div>
+    <p style="margin:0 0 10px;font-size:12px;color:#64748b;">If the button doesn&apos;t work, copy and paste this link into your browser:</p>
+    <p style="margin:0 0 16px;font-size:12px;word-break:break-all;color:#1D63DC;">${escapeHtml(resetUrl)}</p>
+    <p style="margin:0;font-size:12px;color:#64748b;">If you did not request a password reset, you can safely ignore this email — your password will not change.</p>
+  `;
+
+  return sendBrevoEmail({
+    to: { email },
+    subject: `Reset Your ${storeName} Admin Password`,
+    htmlContent: wrapEmailLayout({
+      title: "Admin Password Reset",
+      badge: "Account Security",
+      bodyHtml,
+      settings,
+    }),
+    settings,
+  });
+}
+
+/**
+ * 5. Sends Admin Email Change confirmation link (to new email) and security notice (to current email) via Brevo.
+ */
+export async function sendAdminEmailChangeEmail({
+  currentEmail,
+  newEmail,
+  confirmUrl,
+  settings,
+}) {
+  const storeName = settings?.store_name || "Holla Collections";
+
+  const confirmBody = `
+    <p style="margin:0 0 12px;">Hello,</p>
+    <p style="margin:0 0 16px;">A request was made to change your <strong>${escapeHtml(storeName)} Admin Portal</strong> login email to <strong>${escapeHtml(newEmail)}</strong>.</p>
+    <div style="text-align:center;margin:22px 0;">
+      <a href="${escapeHtml(confirmUrl)}" style="display:inline-block;padding:13px 28px;border-radius:999px;background-color:#0B3B8C;color:#ffffff;font-weight:700;font-size:14px;text-decoration:none;">
+        Confirm New Admin Email
+      </a>
+    </div>
+    <p style="margin:0 0 10px;font-size:12px;color:#64748b;">If the button doesn&apos;t work, copy and paste this link into your browser:</p>
+    <p style="margin:0 0 16px;font-size:12px;word-break:break-all;color:#1D63DC;">${escapeHtml(confirmUrl)}</p>
+    <p style="margin:0;font-size:12px;color:#64748b;">If you did not request this change, ignore this email.</p>
+  `;
+
+  const confirmPromise = sendBrevoEmail({
+    to: { email: newEmail },
+    subject: `Confirm Your New ${storeName} Admin Email`,
+    htmlContent: wrapEmailLayout({
+      title: "Confirm Admin Email Change",
+      badge: "Account Security",
+      bodyHtml: confirmBody,
+      settings,
+    }),
+    settings,
+  });
+
+  const noticePromise = currentEmail
+    ? sendBrevoEmail({
+        to: { email: currentEmail },
+        subject: `Security Notice: Admin Email Change Requested (${storeName})`,
+        htmlContent: wrapEmailLayout({
+          title: "Email Change Requested",
+          badge: "Security Alert",
+          bodyHtml: `<p style="margin:0 0 12px;">A request was made to switch your <strong>${escapeHtml(storeName)}</strong> admin login email from <strong>${escapeHtml(currentEmail)}</strong> to <strong>${escapeHtml(newEmail)}</strong>.</p><p style="margin:0;">If this was you, check <strong>${escapeHtml(newEmail)}</strong> and click the confirmation button. If this was not you, sign in immediately and change your admin password.</p>`,
+          settings,
+        }),
+        settings,
+      })
+    : Promise.resolve({ sent: false, skipped: true });
+
+  const [confirmResult, noticeResult] = await Promise.all([
+    confirmPromise,
+    noticePromise,
+  ]);
+  return { confirm: confirmResult, notice: noticeResult };
+}
